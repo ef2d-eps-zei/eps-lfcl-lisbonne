@@ -373,6 +373,19 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
 .sidebar .friso{height:22px;background-size:22px 22px;margin-bottom:0}
 @media (max-height:820px){.sidebar .brand img{max-width:210px}.sidebar .foot .sb-aefe img{max-width:200px!important}.flag-sb{height:24px}.sb-flags{margin-bottom:7px}.sidebar .foot .sb-aefe{margin-bottom:7px!important}}
 @media (max-height:730px){.sidebar .brand img{max-width:180px}.sidebar .foot .sb-aefe img{max-width:170px!important}.nav-label{padding:5px 12px 2px}}
+.week{align-items:start}
+.day{min-height:120px}
+.day .cnt{font-size:12px;color:var(--muted);margin-top:2px}
+.day.today .cnt{color:rgba(255,255,255,.7)}
+.slot{background:#fff;border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:14px;padding:10px 12px;margin-top:10px;color:var(--pedra)}
+.slot .t{font-size:12px;font-weight:700;color:var(--sc)}
+.slot .a{font-weight:700;font-size:14.5px;line-height:1.25;margin:2px 0}
+.slot .p{font-size:12.5px;color:var(--muted);line-height:1.35}
+.slot .m{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.slot .m b{color:var(--pedra);font-weight:600}
+.day .none{margin-top:12px;font-size:13px;color:var(--muted);font-style:italic}
+.today-list .slot{margin-top:8px}
+@media (max-width:860px){.week{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -431,7 +444,7 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
           <div id="agendaHome"></div>
         </div>
         <div class="card" style="position:relative;overflow:hidden">
-          <h3 style="font-family:var(--display);font-size:22px">Ce soir à l'AS</h3>
+          <h3 style="font-family:var(--display);font-size:22px" id="asTodayTitle">Aujourd'hui à l'AS</h3>
           <div id="asToday"></div>
           <div style="position:absolute;right:-40px;bottom:-40px;width:140px;height:140px;border-radius:50%;background:var(--tile),linear-gradient(160deg,var(--cobalto),var(--oceano));opacity:.9"></div>
         </div>
@@ -683,8 +696,29 @@ const ETAB = {
   profil: { moteur: "", methodologique: "", social: "" },
   couleur: [],                  // ex. [{t:"Titre en gras", d:"Description"}, ...]
   agenda: [],                   // ex. [{debut:"2027-03-08", fin:"2027-03-12", titre:"…", public:"4e et 3e", lieu:"…"}]
-  semaineAS: {                  // ex. Lundi: {horaire:"12h30 – 13h30", activites:["Escalade"]}
-    Lundi: null, Mardi: null, Mercredi: null, Jeudi: null, Vendredi: null
+  // AS — créneaux 2026-2027 : h = horaire, act = activité, pub = public, places, lieu, prof
+  semaineAS: {
+    Lundi: [
+      {h:"13h05 – 14h00", act:"Badminton", pub:"6e – 5e", places:15, lieu:"Gymnase", prof:"Céline Cachon"}
+    ],
+    Mardi: [
+      {h:"13h05 – 14h00", act:"Tennis de table", pub:"Collège – lycée", places:20, lieu:"Gymnase", prof:"Johan Leurs"},
+      {h:"17h00 – 18h00", act:"Tennis de table", pub:"Collège – lycée", places:20, lieu:"Gymnase", prof:"Victor Vinhas"}
+    ],
+    Mercredi: [
+      {h:"13h30 – 15h00", act:"Escalade · débutants", pub:"Sans aucune pratique de l'escalade", places:21, lieu:"Gymnase", prof:"Katy Louveau"},
+      {h:"13h30 – 15h00", act:"Tennis de table", pub:"Collège – lycée", places:20, lieu:"Gymnase", prof:"Séloua Kerbout"},
+      {h:"13h30 – 15h30", act:"Volley-ball", pub:"4e – 2de", places:16, lieu:"Plateau sportif LFCL", prof:"Johan Leurs"},
+      {h:"13h30 – 15h30", act:"Football", pub:"6e – 5e", places:20, lieu:"Plateau sportif LFCL", prof:"Victor Vinhas"},
+      {h:"13h30 – 16h30", act:"Surf", pub:"6e – 3e", places:20, lieu:"Costa da Caparica", prof:"Ana Freitas"},
+      {h:"13h30 – 16h30", act:"Basket-ball", pub:"6e et 5e · 13 filles / 12 garçons", places:25, lieu:"CNN", prof:"Jane Peuchot"},
+      {h:"15h00 – 16h30", act:"Escalade · initiés", pub:"Grimpeurs initiés", places:21, lieu:"Gymnase", prof:"Katy Louveau"}
+    ],
+    Jeudi: [
+      {h:"13h05 – 14h00", act:"Badminton", pub:"4e – lycée", places:15, lieu:"Gymnase", prof:"Céline Cachon"},
+      {h:"17h00 – 18h00", act:"Badminton", pub:"Collège – lycée", places:15, lieu:"Gymnase", prof:"Séloua Kerbout"}
+    ],
+    Vendredi: []
   },
   equipe: [],                   // ex. [{nom:"Mme X Y", role:"Coordinatrice", mail:"…@lfcl.pt"}]
   // Programmation : liste d'APSA par niveau et par CA. grille: URL de la grille (facultatif)
@@ -808,12 +842,25 @@ $('#agendaHome').innerHTML = !upcoming.length ? todo("Calendrier des sorties et 
   upcoming.slice(0,3).map((e,i)=>{const d=new Date(e.debut);const n=daysTo(e.debut);
     return `<div class="event"><div class="datebox ${i?'':'next'}"><span class="d">${d.getDate()}</span><span class="m">${MOIS[d.getMonth()]}</span></div><div><b>${esc(e.titre)}</b>${n>0?`<span class="pill">Dans ${n} j</span>`:''}<div class="small">${esc(e.public||'')}${e.lieu?' · '+esc(e.lieu):''}</div></div></div>`}).join('');
 
-// AS — ce soir
+// AS — couleurs et pictos par activité
+const SPORT = [["Surf","var(--oceano)","🏄"],["Tennis de table","var(--ca4)","🏓"],["Volley","var(--ca3)","🏐"],["Badminton","var(--azul)","🏸"],["Escalade","var(--ca5)","🧗"],["Football","var(--cobalto-deep)","⚽"],["Basket","#C2621F","🏀"]];
+const sportOf = a => SPORT.find(s=>a.toLowerCase().includes(s[0].toLowerCase())) || ["","var(--azul)","🏅"];
+const slotHTML = (s, withProf=true) => { const [,c,ic]=sportOf(s.act); return `<div class="slot" style="--sc:${c}"><div class="t">${esc(s.h)}</div><div class="a">${ic} ${esc(s.act)}</div><div class="p">${esc(s.pub||'')}</div><div class="m">${s.lieu?`<span>📍 <b>${esc(s.lieu)}</b></span>`:''}${s.places?`<span>👥 ${s.places} places</span>`:''}${withProf&&s.prof?`<span>👤 ${esc(s.prof)}</span>`:''}</div></div>`; };
+const JOURS_AS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi"];
+// AS — aujourd'hui (ou prochain jour avec des créneaux)
 const jour = JOURS[new Date().getDay()];
-const sAS = ETAB.semaineAS[jour];
-$('#asToday').innerHTML = isEmpty(ETAB.semaineAS) ? todo("Créneaux de l'AS (jour, horaire, activités).") :
-  sAS ? `<div style="font-family:var(--display);font-size:40px;font-weight:900;color:var(--azul);line-height:1.1;margin-top:10px">${jour}</div><div style="font-weight:600;color:var(--muted)">${esc(sAS.horaire)}</div><div style="margin:14px 0">${sAS.activites.map(a=>`<span class="btn btn-dark" style="padding:9px 18px;margin:0 6px 6px 0">${esc(a)}</span>`).join('')}</div><a class="link" href="#as">Voir le programme de la semaine →</a>`
-      : `<p style="margin:14px 0" class="small">Pas d'AS aujourd'hui.</p><a class="link" href="#as">Voir le programme de la semaine →</a>`;
+(function(){
+  if (isEmpty(ETAB.semaineAS)) { $('#asToday').innerHTML = todo("Créneaux de l'AS (jour, horaire, activités)."); return; }
+  let j = jour, label = "Aujourd'hui à l'AS";
+  if (!(ETAB.semaineAS[j]||[]).length) {
+    const idx = new Date().getDay();
+    for (let k=1;k<=7;k++){ const n=JOURS[(idx+k)%7]; if ((ETAB.semaineAS[n]||[]).length){ j=n; break; } }
+    label = "Prochainement à l'AS";
+  }
+  $('#asTodayTitle').textContent = label;
+  const list = ETAB.semaineAS[j]||[];
+  $('#asToday').innerHTML = `<div style="font-family:var(--display);font-size:30px;font-weight:900;color:var(--azul);line-height:1.1;margin-top:8px">${j}</div><div class="small">${list.length} créneau${list.length>1?'x':''}</div><div class="today-list" style="position:relative;z-index:1;margin:6px 0 12px;max-width:78%">${list.slice(0,3).map(s=>slotHTML(s,false)).join('')}${list.length>3?`<div class="small" style="margin-top:8px">+ ${list.length-3} autre${list.length-3>1?'s':''} créneau${list.length-3>1?'x':''}</div>`:''}</div><a class="link" href="#as" style="position:relative;z-index:1">Voir le programme de la semaine →</a>`;
+})();
 
 // Tuiles
 const tiles=[
@@ -896,10 +943,8 @@ $('#inaptPresence').innerHTML = ETAB.inaptPresence ? esc(ETAB.inaptPresence) : `
 $('#certBtn').innerHTML = ETAB.certificatUrl ? `<a class="btn btn-light" href="${ETAB.certificatUrl}" target="_blank">Télécharger <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>` : `<div class="aefe-slot" style="color:#fff;border-color:var(--celeste);height:auto;padding:14px">Modèle de certificat<small>PDF à fournir</small></div>`;
 
 // AS : semaine
-const jours5=["Lundi","Mardi","Mercredi","Jeudi","Vendredi"];
-const actCol=["var(--azul-50)","var(--oceano-50)","var(--ca3-50)","var(--ca5-50)","var(--celeste-50)"];
 $('#week').innerHTML = isEmpty(ETAB.semaineAS) ? todo("Créneaux hebdomadaires de l'AS : jour, horaire, activités, niveaux (collège / lycée).") :
-  `<div class="week">${jours5.map((j,i)=>{const s=ETAB.semaineAS[j];const t=j===jour;return `<div class="day ${t?'today':''}">${t?'<span class="today-tag">Aujourd\'hui</span>':''}<h4>${j}</h4><div class="small">${s?esc(s.horaire):'—'}</div>${s?s.activites.map(a=>`<div class="act" style="background:${t?'#fff':actCol[i]}">${esc(a)}</div>`).join(''):''}</div>`}).join('')}</div>`;
+  `<div class="week">${JOURS_AS.map(j=>{const l=ETAB.semaineAS[j]||[];const tdy=j===jour;return `<div class="day ${tdy?'today':''}">${tdy?'<span class="today-tag">Aujourd\'hui</span>':''}<h4>${j}</h4><div class="cnt">${l.length?l.length+' créneau'+(l.length>1?'x':''):''}</div>${l.length?l.map(s=>slotHTML(s)).join(''):'<div class="none">Pas de créneau</div>'}</div>`}).join('')}</div>`;
 $('#asInscription').innerHTML = ETAB.asInscription ? '📌 '+esc(ETAB.asInscription) : '<span class="todo-chip">À compléter</span> Modalités d\'inscription et cotisation.';
 $('#afficheBtn').innerHTML = ETAB.afficheAsUrl ? `<a class="btn btn-dark" href="${ETAB.afficheAsUrl}" target="_blank">Voir l'affiche ${ETAB.annee} →</a>` : '<span class="todo-chip">Affiche AS à fournir</span>';
 const nextIdx = evs.findIndex(e=>daysTo(e.fin||e.debut)>=0);
