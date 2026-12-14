@@ -156,6 +156,7 @@ main{max-width:1240px;margin:auto;padding:22px 20px 120px;display:flex;flex-dire
 .lv .ln{width:26px;height:26px;border-radius:50%;background:var(--light);color:var(--navy);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 .cx{overflow-x:auto}.cx table{border-collapse:separate;border-spacing:4px;width:100%;min-width:520px}
 .cx th{font-size:13px;color:var(--navy);font-weight:700;padding:6px;text-align:center;background:var(--light);border-radius:8px}
+.cx th.ch{background:var(--navy);color:#fff}.cx th.ch b{display:block;font-size:20px}.cx th.ch small{display:block;font-weight:500;color:#E6EAF7}.cx td input{font-size:20px}
 .cx th.c0{background:none;text-align:left;color:var(--soft);font-weight:600}
 .cx td{border-radius:10px;padding:4px}.cx td input{text-align:center;font-weight:700;border:0;background:transparent;padding:8px 4px}
 .cxl{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px}.cxl span{display:inline-flex;gap:6px;align-items:center}.cxl i{width:14px;height:14px;border-radius:4px;display:inline-block}
@@ -20437,7 +20438,7 @@ function drEditor(it,ix){if(cpOn(it)||!num(it.pts))return"";const R=rng(it);cons
 function crxTable(it,ix){if(!it.grid||!it.gridMan)it.grid=crxCompute(it);
  const P=num(it.pts);if(!P)return`<p class="hint">Indiquez les points de l'élément pour calculer le tableau croisé.</p>`;
  const l1=it.l1.map((x,k)=>x||"Niveau "+(k+1)),l2=it.l2.map((x,k)=>x||"Niveau "+(k+1));
- return `<div class="cx"><table><thead><tr><th class="c0">${esc(it.ax2||"Axe 2")} ↓ · ${esc(it.ax1||"Axe 1")} →</th>${l1.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${[3,2,1,0].map(r=>`<tr><th>${esc(l2[r])}</th>${[0,1,2,3].map(c=>{const d=crxDeg(it,it.grid[r][c]);return`<td style="background:${d<0?"#fff":DEG[d][2]}"><input data-i="${ix}" data-gr="${r}" data-gc="${c}" value="${esc(it.grid[r][c])}" inputmode="decimal" aria-label="Note pour ${esc(l2[r])} et ${esc(l1[c])}" style="color:${d<0?"#1E2240":DEG[d][3]}"></td>`}).join("")}</tr>`).join("")}</tbody></table></div>
+ return `<div class="cx"><table><thead><tr><th class="c0">${esc(it.ax2||"Axe 2")} ↓ · ${esc(it.ax1||"Axe 1")} →</th>${l1.map((x,k)=>`<th class="ch"><b>${k+1}</b><small>${esc(x)}</small></th>`).join("")}</tr></thead><tbody>${[3,2,1,0].map(r=>`<tr><th style="background:${DEG[r][2]};color:${DEG[r][3]};text-align:left"><b>N${r+1}</b> · ${esc(l2[r])}</th>${[0,1,2,3].map(c=>{const d=crxDeg(it,it.grid[r][c]);return`<td style="background:${d<0?"#fff":DEG[d][2]}"><input data-i="${ix}" data-gr="${r}" data-gc="${c}" value="${esc(it.grid[r][c])}" inputmode="decimal" aria-label="Note pour ${esc(l2[r])} et ${esc(l1[c])}" style="color:${d<0?"#1E2240":DEG[d][3]}"></td>`}).join("")}</tr>`).join("")}</tbody></table></div>
  <div style="margin-top:10px">${drEditor(it,ix)}</div>
  <p class="hint" style="margin:6px 0 0">${it.gridMan?"Répartition modifiée à la main. « Recalculer la répartition » revient au calcul automatique.":"Répartition calculée automatiquement : de "+it.grid[0][0]+" pt (niveau 1 sur les deux axes) à "+fmt(P)+" pts (niveau 4 sur les deux axes). Vous pouvez modifier chaque case."}</p>`}
 function ranges(p){p=+p||0;return[0,1,2,3].map(i=>p?`${fmt(p*i/4)} à ${fmt(p*(i+1)/4)} pt${p*(i+1)/4>1?"s":""}`:"… pts")}
@@ -20699,11 +20700,11 @@ async function buildDocx(){
  const H=(n,t,s)=>new Paragraph({spacing:{before:80,after:70},border:{bottom:{style:BorderStyle.SINGLE,size:16,color:OCHRE,space:3}},keepNext:true,children:[R(n+"  ",{font:"Josefin Sans",bold:true,size:26,color:OCHRE}),R(t.toUpperCase(),{font:"Josefin Sans",bold:true,size:26,color:NAVY}),...(s?[R("   "+s,{size:16,it:true,color:SOFT})]:[])]});
  // page 1
  const LW=2300,LEFT=9300,RIGHT=W-LEFT-160;
- const lab=(t,s)=>cell([P(t,{bold:true,color:NAVY,size:18,after:s?20:0}),...(s?[hint(s,{size:15})]:[])],{w:LW,fill:LIGHT});
+ const lab=(t,s)=>cell([P(t,{bold:true,color:NAVY,size:18,after:s?10:0}),...(s?[hint(s,{size:14})]:[])],{w:LW,fill:LIGHT,mt:45,mb:45});
  const PL={but:"Ce que l’élève doit réussir",situation:"Déroulement, durée, nombre de prises",regles:"Règlement commun, bonus",orga:"Espace, groupes, rotations",roles:"Pendant l’évaluation",indic:"Par l’enseignant ou les élèves",adapt:"Inaptitude partielle, PAP, PAI, PPS"};
- const princ=T([LW,LEFT-LW],PRINC.map(([k,l,h])=>TR([lab(l,PL[k]),cell(val(S[k],h),{w:LEFT-LW})])));
+ const princ=T([LW,LEFT-LW],PRINC.map(([k,l,h])=>TR([lab(l,PL[k]),cell(val(S[k],h),{w:LEFT-LW,mt:45,mb:45})])));
  let schemaKids;
- if(S.schema){const mw=RIGHT/15-20,mh=205;let w=S.schema.w,h=S.schema.h;const r=Math.min(mw/w,mh/h);w=Math.round(w*r);h=Math.round(h*r);
+ if(S.schema){const mw=RIGHT/15-20,mh=175;let w=S.schema.w,h=S.schema.h;const r=Math.min(mw/w,mh/h);w=Math.round(w*r);h=Math.round(h*r);
   schemaKids=[new Paragraph({alignment:AlignmentType.CENTER,children:[new ImageRun({data:b64(S.schema.url.split(",")[1]),transformation:{width:w,height:h}})]})]}
  else schemaKids=[hint("Insérer ici un schéma ou une image du dispositif (terrain, zones, placement des joueurs et des observateurs).",{align:AlignmentType.CENTER})];
  const dash={style:BorderStyle.DASHED,size:8,color:BLUE};
@@ -20713,10 +20714,10 @@ async function buildDocx(){
  const n=S.lecons.length,L0=2300,LC=Math.floor((W-L0)/n);const tc=[L0,...Array(n).fill(LC)];tc[n]=W-L0-LC*(n-1);
  const lHead=TR([cell([P("Leçons",{bold:true,color:"FFFFFF",size:17,after:0})],{w:L0,fill:NAVY,borders:noB}),...S.lecons.map((l,i)=>cell([P("L"+(i+1),{bold:true,color:"FFFFFF",size:18,after:0,align:AlignmentType.CENTER})],{w:tc[i+1],fill:NAVY,borders:{top:none,bottom:none,left:{style:BorderStyle.SINGLE,size:6,color:"5A62A0"},right:none}}))]);
  const LT={D:["D","E3E9F7",BLUE],F:["F","DDEFE3","3E7D58"],C:["C","FBE7CF","9A5A13"],Fin:["Finale",NAVY,"FFFFFF"]};
- const lrow=(t,s,f)=>TR([lab(t,s),...S.lecons.map((l,i)=>f(l,i))],360);
+ const lrow=(t,s,f)=>TR([lab(t,s),...S.lecons.map((l,i)=>f(l,i))],300);
  const temp=T(tc,[lHead,
   lrow("Type d’évaluation","D · F · C · Finale",(l,i)=>{const x=LT[l.t];return cell([P(x?x[0]:"",{bold:true,color:x?x[2]:INK,size:18,after:0,align:AlignmentType.CENTER})],{w:tc[i+1],fill:x?x[1]:undefined,va:VerticalAlign.CENTER})}),
-  lrow("Ce qui est évalué","Critère, rôle, prestation",(l,i)=>cell([P(l.q||"",{size:15,after:0,align:AlignmentType.CENTER})],{w:tc[i+1],va:VerticalAlign.CENTER})),
+  lrow("Ce qui est évalué","Critère, rôle, prestation",(l,i)=>cell([P(l.q||"",{size:14,after:0,align:AlignmentType.CENTER})],{w:tc[i+1],va:VerticalAlign.CENTER,mt:40,mb:40})),
   lrow("Points · coefficient","Barème de l’évaluation",(l,i)=>cell([P(l.p?"/ "+fmt(+l.p)+(l.c?" · coef "+fmt(+l.c):""):"",{size:16,bold:true,after:0,align:AlignmentType.CENTER})],{w:tc[i+1],fill:"FBF8F1",va:VerticalAlign.CENTER})),
   lrow("Compte pour","Note intermédiaire ou finale",(l,i)=>cell([P(l.n==="I"?"Note interm.":l.n==="F"?"Note finale":"",{size:15,bold:true,color:l.n==="F"?NAVY:"9A5A13",after:0,align:AlignmentType.CENTER})],{w:tc[i+1],va:VerticalAlign.CENTER}))]);
  const legend=P([R("D",{bold:true,color:BLUE,size:16}),R(" diagnostique (sans note)    ",{size:16,color:SOFT}),R("F",{bold:true,color:"3E7D58",size:16}),R(" formative (sans note)    ",{size:16,color:SOFT}),R("C",{bold:true,color:"9A5A13",size:16}),R(" certificative en cours de séquence    ",{size:16,color:SOFT}),R("Finale",{bold:true,color:NAVY,size:16}),R(" fin de séquence    · Leçons vides : apprentissage.",{size:16,color:SOFT})],{before:40,after:0});
@@ -20745,14 +20746,19 @@ async function buildDocx(){
  const grid=T(cols2,rows);
  const bars=[];
  S.items.forEach((it,ix)=>{if(it.type!=="crx"||!num(it.pts))return;const g=(it.grid&&it.gridMan)?it.grid:crxCompute(it);
-  bars.push(P([R("Tableau croisé · "+(it.elem||"élément "+(ix+1))+" · "+fmt(num(it.pts))+" pts",{bold:true,size:19,color:NAVY}),R("   lignes : "+(it.ax2||"axe 2")+" · colonnes : "+(it.ax1||"axe 1"),{size:16,it:true,color:SOFT})],{before:100,after:60}));
-  const c0=3800,cw=Math.floor((W-c0)/4),cc=[c0,cw,cw,cw,W-c0-cw*3];
+  bars.push(P([R("Tableau croisé · "+(it.elem||"élément "+(ix+1))+" · "+fmt(num(it.pts))+" pts",{font:"Josefin Sans",bold:true,size:24,color:"3E7D58"})],{before:100,after:40}));
+  if(it.afc)bars.push(P([R("AFC : ",{size:17,color:SOFT}),R(it.afc,{size:17,it:true,color:SOFT})],{after:80}));
+  const c0=3300,cw=Math.floor((W-c0)/4),cc=[c0,cw,cw,cw,W-c0-cw*3];
+  const gap={style:BorderStyle.SINGLE,size:36,color:"FFFFFF"};const gB={top:gap,bottom:gap,left:gap,right:gap};
   const l1=it.l1.map((x,k)=>x||"Niveau "+(k+1)),l2=it.l2.map((x,k)=>x||"Niveau "+(k+1));
-  const rws=[TR([h2((it.ax2||"Axe 2")+" ↓  ·  "+(it.ax1||"Axe 1")+" →",cc[0]),...l1.map((x,k)=>h2(x,cc[1+k]))],0,{header:true})];
-  for(const r of [3,2,1,0])rws.push(TR([cell([P(l2[r],{bold:true,size:17,color:NAVY,after:0})],{w:cc[0],fill:LIGHT,va:VerticalAlign.CENTER}),...[0,1,2,3].map(c=>{const d=crxDeg(it,g[r][c]);return cell([P(String(g[r][c])+(num(g[r][c])!==null?" pt"+(num(g[r][c])>1?"s":""):""),{bold:true,size:20,color:d<0?INK:DC[d][1],align:AlignmentType.CENTER,after:0})],{w:cc[1+c],fill:d<0?undefined:DC[d][0],va:VerticalAlign.CENTER})})],520));
+  const rws=[TR([cell([P((it.ax2||"Axe 2")+" ↓",{size:16,color:SOFT,after:0}),P((it.ax1||"Axe 1")+" →",{size:16,color:SOFT,after:0})],{w:cc[0],borders:gB,va:VerticalAlign.BOTTOM}),
+   ...l1.map((x,k)=>cell([P(String(k+1),{bold:true,size:30,color:"FFFFFF",align:AlignmentType.CENTER,after:0}),P(x,{size:16,color:"E6EAF7",align:AlignmentType.CENTER,after:0})],{w:cc[1+k],fill:NAVY,borders:gB,va:VerticalAlign.CENTER}))],0,{header:true})];
+  for(const r of [3,2,1,0])rws.push(TR([cell([P([R("N"+(r+1),{bold:true,size:20,color:DC[r][1]}),R(" · "+l2[r],{size:18,color:INK})],{after:0})],{w:cc[0],fill:DC[r][0],borders:gB,va:VerticalAlign.CENTER}),
+   ...[0,1,2,3].map(c=>{const d=crxDeg(it,g[r][c]);return cell([P(String(g[r][c]),{bold:true,size:30,color:INK,align:AlignmentType.CENTER,after:0})],{w:cc[1+c],fill:d<0?"FFFFFF":DC[d][0],borders:gB,va:VerticalAlign.CENTER})})],620));
   bars.push(T(cc,rws));
-  bars.push(P(DEG.map((g2,k)=>g2[0]+" : "+itemRanges(it)[k]).join("   ·   "),{size:15,color:SOFT,before:60,after:0}));
+  bars.push(P([R("Note sur "+fmt(num(it.pts))+". ",{size:17,bold:true,color:INK}),...DEG.map((g2,k)=>R(g2[0]+" : "+itemRanges(it)[k]+(k<3?"   ·   ":""),{size:17,color:DC[k][1],bold:true}))],{before:80,after:0}));
  });
+
  S.items.forEach((it,ix)=>{if(it.type!=="chif")return;const eps=(it.ep||[]).filter(e=>String(e.nom).trim()||[...Z4(e.f),...Z4(e.g),...Z4(e.t)].some(x=>x));if(!eps.length)return;
   bars.push(P([R((it.elem||"Élément "+(ix+1))+" · "+(it.pts?fmt(num(it.pts))+" pts":""),{bold:true,size:19,color:NAVY}),...(it.mes?[R("   "+it.mes,{size:16,it:true,color:SOFT})]:[])],{before:100,after:60}));
   const bw=Math.floor((W-2600-1200-1100)/4);const bc=[2600,1200,bw,bw,bw,W-2600-1200-1100-bw*3,1100];
