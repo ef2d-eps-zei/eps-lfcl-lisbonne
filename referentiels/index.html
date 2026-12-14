@@ -142,7 +142,7 @@ main{max-width:1240px;margin:auto;padding:22px 20px 120px;display:flex;flex-dire
 @media(max-width:700px){.crits{grid-template-columns:1fr}}
 .crit{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
 .crit .cl{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#F2C46B;font-weight:700;display:flex;align-items:center;justify-content:center}
-.crit input{border:0;padding:6px 4px}
+.crit input{border:0;padding:6px 4px}.crit input.cp{flex:none;width:78px;border:1.5px solid var(--line);border-radius:8px;text-align:center}.crit .cu{flex:none;font-size:13px;color:var(--soft)}
 .del{background:none;color:#A33B30;font-weight:600;font-size:14px;min-height:36px;padding:6px 10px}
 </style>
 <section class="sec">
@@ -20347,13 +20347,13 @@ const PRINC=[["but","But de l'épreuve","Ce que l'élève doit réussir. Ex. : m
 const KEY="lfcl-eval-eps-v1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toString().replace(".",",");
-const newItem=(bloc,pts)=>({bloc,afc:"",cg:BLOC_CG[bloc],dom:DOMS[BLOC_CG[bloc]],elem:"",pts:pts??"",type:"",crit:"",ax1:"",ax2:"",mes:"",ep:[],fg:true,d:["","","",""]});
+const newItem=(bloc,pts)=>({bloc,afc:"",cg:BLOC_CG[bloc],dom:DOMS[BLOC_CG[bloc]],elem:"",pts:pts??"",type:"",crit:"",ax1:"",ax2:"",mes:"",ep:[],fg:true,cp:["","","",""],d:["","","",""]});
 const blank=()=>({ca:"CA4",apsa:"",niveau:"5e",nbl:9,auteur:"",but:"",situation:"",regles:"",orga:"",roles:"",indic:"",adapt:"",schema:null,lecons:Array.from({length:9},()=>({t:"",q:"",p:"",c:"",n:""})),items:[newItem("Motricité",12),newItem("Méthodes et outils",4),newItem("Rôles sociaux et règles",4)]});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.items)S=blank();
 S.lecons.forEach(l=>{l.c??="";l.n??=""});
-S.items.forEach(i=>{i.ep??=[];i.fg??=true;delete i.bar});
+S.items.forEach(i=>{i.ep??=[];i.fg??=true;i.cp??=["","","",""];delete i.bar});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const msg=t=>{$("msg").textContent=t};
@@ -20394,13 +20394,16 @@ function tlSum(){
  const p=S.lecons.reduce((a,l)=>a+(+l.p||0)*(l.c===""?1:+l.c||0),0), pi=sum("I"), pf=sum("F");
  $("tlSum").textContent=ev.length?`${ev.length} moment(s) d'évaluation : ${ev.join(" · ")}.${p?` Total pondéré : ${fmt(p)} pt(s)${pi?` · note intermédiaire : ${fmt(pi)}`:""}${pf?` · note finale : ${fmt(pf)}`:""}.`:""}`:"Aucun moment d'évaluation choisi pour l'instant.";
 }
+const cpSum=it=>(it.cp||[]).reduce((a,v)=>a+(num(v)||0),0);
+const cpOn=it=>it.type==="cum"&&(it.cp||[]).some(v=>String(v??"").trim()!=="");
+function cpTxt(it){if(!cpOn(it))return"Indiquez les points de chaque critère validé : la note sera la somme des critères validés.";const t=cpSum(it);return`Note = somme des points des critères validés · total possible : ${fmt(t)} pt${t>1?"s":""}${num(it.pts)!==null&&num(it.pts)!==t?` (attention : l'élément est noté sur ${fmt(num(it.pts))})`:""}.`}
 function ranges(p){p=+p||0;return[0,1,2,3].map(i=>p?`${fmt(p*i/4)} à ${fmt(p*(i+1)/4)} pt${p*(i+1)/4>1?"s":""}`:"… pts")}
 function renderItems(){
  const afcs=CA[S.ca].afc;
  $("items").innerHTML=S.items.map((it,ix)=>{
   const [sg,why]=suggest(it); const ty=it.type||"";
   const tdef=TYPES[ty]; const r=ranges(it.pts);
-  const extra=ty==="cum"?`<div><label>Critères observables <span class="hint">(un par encart)</span></label><div class="crits">${[0,1,2,3].map(k=>`<div class="crit"><span class="cl">${"ABCD"[k]}</span><input data-i="${ix}" data-cr="${k}" value="${esc((it.crit||"").split("\n")[k]||"")}" placeholder="${["Ex. : se place debout au niveau du filet","Ex. : annonce le score à voix haute","Ex. : siffle les fautes","Ex. : connaît le règlement (8/10 au quiz)"][k]}" aria-label="Critère ${"ABCD"[k]}, élément ${ix+1}"></div>`).join("")}</div></div>`
+  const extra=ty==="cum"?`<div><label>Critères observables <span class="hint">(un par encart)</span></label><div class="crits">${[0,1,2,3].map(k=>`<div class="crit"><span class="cl">${"ABCD"[k]}</span><input data-i="${ix}" data-cr="${k}" value="${esc((it.crit||"").split("\n")[k]||"")}" placeholder="${["Ex. : se place debout au niveau du filet","Ex. : annonce le score à voix haute","Ex. : siffle les fautes","Ex. : connaît le règlement (8/10 au quiz)"][k]}" aria-label="Critère ${"ABCD"[k]}, élément ${ix+1}"><input class="cp" type="number" min="0" step="0.25" data-i="${ix}" data-cp="${k}" value="${esc((it.cp||[])[k]??"")}" placeholder="pts" aria-label="Points du critère ${"ABCD"[k]}, élément ${ix+1}"><span class="cu">pt(s)</span></div>`).join("")}</div><p class="st" id="cps${ix}" style="margin-top:8px">${cpTxt(it)}</p></div>`
    :ty==="crx"?`<div class="grid g2"><div><label for="a1${ix}">Axe 1 (horizontal)</label><input id="a1${ix}" data-i="${ix}" data-f="ax1" value="${esc(it.ax1)}" placeholder="Ex. : nombre de marqueurs différents (1 à 4)"></div><div><label for="a2${ix}">Axe 2 (vertical)</label><input id="a2${ix}" data-i="${ix}" data-f="ax2" value="${esc(it.ax2)}" placeholder="Ex. : volume de points marqués"></div></div>`
    :ty==="chif"?`<div><label for="ms${ix}">Mesure retenue</label><input id="ms${ix}" data-i="${ix}" data-f="mes" value="${esc(it.mes)}" placeholder="Ex. : écart moyen au temps annoncé sur 3 × 500 m (en s)"></div>
 <div class="bar2"><label style="margin:0">Barème</label>
@@ -20424,7 +20427,7 @@ ${(it.fg?[["f","Filles"],["g","Garçons"]]:[["t","Tous"]]).map(([sx,lb])=>`<span
 <div class="sug"><b>Proposition : ${TYPES[sg].t}.</b> ${esc(why)}</div>
 <div><label>Type d'évaluation</label><div class="types">${Object.entries(TYPES).map(([k,v])=>`<button data-i="${ix}" data-type="${k}" aria-pressed="${k===ty}">${k===sg?'<span class="star">★ </span>':""}${v.t}<small>${v.s}</small></button>`).join("")}</div></div>
 ${extra}
-${ty?`<div class="degs">${DEG.map((g,k)=>`<div class="deg" style="background:${g[2]}"><span class="t" style="color:${g[3]}">${g[0]} <span class="s">· ${g[1]}</span></span><textarea data-i="${ix}" data-d="${k}" rows="4" aria-label="${g[0]}, élément ${ix+1}" placeholder="${esc(tdef.ph?tdef.ph[k]:"")}">${esc(it.d[k])}</textarea><span class="p" style="color:${g[3]}">${r[k]}</span></div>`).join("")}</div>`:`<p class="hint" style="margin:0">Choisissez un type d'évaluation pour décrire les 4 degrés.</p>`}
+${ty?`<div class="degs">${DEG.map((g,k)=>`<div class="deg" style="background:${g[2]}"><span class="t" style="color:${g[3]}">${g[0]} <span class="s">· ${g[1]}</span></span><textarea data-i="${ix}" data-d="${k}" rows="4" aria-label="${g[0]}, élément ${ix+1}" placeholder="${esc(tdef.ph?tdef.ph[k]:"")}">${esc(it.d[k])}</textarea><span class="p" style="color:${g[3]}">${cpOn(it)?"":r[k]}</span></div>`).join("")}</div>`:`<p class="hint" style="margin:0">Choisissez un type d'évaluation pour décrire les 4 degrés.</p>`}
 </article>`}).join("");
  total();
 }
@@ -20442,6 +20445,7 @@ document.addEventListener("input",e=>{
  if(t.dataset.l!==undefined){const l=S.lecons[+t.dataset.l];l[t.dataset.f]=t.value; if(t.dataset.f==="t"){t.className=t.value;const q=t.parentNode.querySelector(".q");q.placeholder=t.value?"Critère, rôle, prestation…":"—"} tlSum();save();return}
  if(t.dataset.i!==undefined){const it=S.items[+t.dataset.i];
   if(t.dataset.d!==undefined){it.d[+t.dataset.d]=t.value;save();return}
+  if(t.dataset.cp!==undefined){it.cp??=["","","",""];it.cp[+t.dataset.cp]=t.value;if(cpOn(it)){it.pts=String(cpSum(it));const pi=t.closest(".it").querySelector('[data-f="pts"]');if(pi)pi.value=it.pts;total()}const st=$("cps"+t.dataset.i);if(st)st.textContent=cpTxt(it);t.closest(".it").querySelectorAll(".deg .p").forEach(p=>p.textContent=cpOn(it)?"":"");if(!cpOn(it)){const r=ranges(it.pts);t.closest(".it").querySelectorAll(".deg .p").forEach((p,k)=>p.textContent=r[k])}save();return}
   if(t.dataset.cr!==undefined){const c=(it.crit||"").split("\n");while(c.length<4)c.push("");c[+t.dataset.cr]=t.value;it.crit=c.slice(0,4).join("\n");save();return}
   if(t.dataset.ep!==undefined){const e=it.ep[+t.dataset.ep];if(t.dataset.es){(e[t.dataset.es]??=["","","",""])[+t.dataset.ej]=t.value}else e[t.dataset.ef]=t.value;save();return}
   const f=t.dataset.f; it[f]=t.value;
@@ -20606,12 +20610,12 @@ async function buildDocx(){
   for(const it of its){const r=ranges(it.pts),ty=TYPES[it.type];
    const comp=[P(it.elem||"Élément évalué",{bold:true,size:18,after:30,color:it.elem?INK:HINT}),P(CG[it.cg][0],{size:15,it:true,color:SOFT,after:30})];
    if(ty)comp.push(P([R("Type : ",{size:15,bold:true,color:"8A5A12"}),R(ty.t,{size:15,color:"8A5A12"})],{after:20}));
-   if(it.type==="cum"&&it.crit.trim())it.crit.split(/\n/).forEach((c,k)=>{if(c.trim())comp.push(P("ABCDEFGH"[k]+". "+c.trim(),{size:15,after:10}))});
+   if(it.type==="cum"&&it.crit.trim()){it.crit.split(/\n/).forEach((c,k)=>{if(c.trim()){const v=num((it.cp||[])[k]);comp.push(P("ABCDEFGH"[k]+". "+c.trim()+(v!==null?"  ("+fmt(v)+" pt"+(v>1?"s":"")+")":""),{size:15,after:10}))}});if(cpOn(it))comp.push(P("Note = somme des points des critères validés",{size:15,it:true,bold:true,color:"8A5A12",after:10}))}
    if(it.type==="crx"&&(it.ax1||it.ax2)){comp.push(P("Axe 1 : "+(it.ax1||"…"),{size:15,after:10}));comp.push(P("Axe 2 : "+(it.ax2||"…"),{size:15,after:10}))}
    if(it.type==="chif"&&it.mes)comp.push(P("Mesure : "+it.mes,{size:15,after:10}));
    rows.push(TR([cell(it.afc?[P(it.afc,{size:15,after:0})]:[hint("AFC : …")],{w:cols2[0]}),cell([P(it.dom,{size:15,after:0})],{w:cols2[1]}),cell(comp,{w:cols2[2]}),
     cell([P(it.pts?fmt(+it.pts)+" pts":"… pts",{bold:true,color:it.pts?INK:HINT,size:18,align:AlignmentType.CENTER,after:0})],{w:cols2[3],va:VerticalAlign.CENTER}),
-    ...[0,1,2,3].map(k=>cell([...(it.type==="chif"&&hasEp(it)?[P("Voir le barème en annexe",{size:15,it:true,color:SOFT,after:10})]:it.d[k].trim()?lines(it.d[k],{size:15,after:10}):[P("",{after:0})]),P(r[k],{color:DC[k][1],size:15,bold:true,align:AlignmentType.RIGHT,after:0,before:40})],{w:cols2[4+k],borders:{top:thin,bottom:thin,right:thin,left:{style:BorderStyle.SINGLE,size:18,color:DC[k][0]}}}))],1100));
+    ...[0,1,2,3].map(k=>cell([...(it.type==="chif"&&hasEp(it)?[P("Voir le barème en annexe",{size:15,it:true,color:SOFT,after:10})]:it.d[k].trim()?lines(it.d[k],{size:15,after:10}):[P("",{after:0})]),P(cpOn(it)?"":r[k],{color:DC[k][1],size:15,bold:true,align:AlignmentType.RIGHT,after:0,before:40})],{w:cols2[4+k],borders:{top:thin,bottom:thin,right:thin,left:{style:BorderStyle.SINGLE,size:18,color:DC[k][0]}}}))],1100));
   }}
  const tot=S.items.reduce((a,i)=>a+(+i.pts||0),0);
  rows.push(TR([cell([P("TOTAL",{bold:true,color:"FFFFFF",size:18,after:0,align:AlignmentType.RIGHT})],{w:cols2[0]+cols2[1]+cols2[2],span:3,fill:NAVY,borders:noB}),
