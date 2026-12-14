@@ -386,6 +386,12 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
 .day .none{margin-top:12px;font-size:13px;color:var(--muted);font-style:italic}
 .today-list .slot{margin-top:8px}
 @media (max-width:860px){.week{grid-template-columns:1fr!important}}
+.league .vis{display:block;padding:0;min-height:0;background:var(--cobalto-deep);overflow:hidden;position:relative}
+.league .vis img{width:100%;height:100%;object-fit:cover;object-position:left top;opacity:1;transition:transform .35s}
+.league .vis:hover img{transform:scale(1.03)}
+.league .vis-cta{position:absolute;left:16px;bottom:16px;background:rgba(16,48,110,.92);color:#fff;font-weight:600;font-size:13px;padding:8px 14px;border-radius:999px}
+.league{grid-template-columns:1.25fr 1fr!important}
+@media (max-width:860px){.league{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -634,7 +640,7 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
 
       <h2 class="section">La ligue <span>Europe Ibérique</span></h2>
       <div class="card league">
-        <div class="vis azulejo-bg"><img data-img="emblem" alt=""></div>
+        <a class="vis" id="ligueVis" target="_blank" rel="noopener" aria-label="Ouvrir le site de la Ligue sportive ZEI"><img src="img/ligue-zei.jpg" alt="Aperçu de l'appli de la Ligue sportive Europe Ibérique"><span class="vis-cta">Ouvrir le site de la ligue ↗</span></a>
         <div class="txt">
           <div class="kicker">AEFE · UNSS</div>
           <h3 style="font-family:var(--display);font-size:26px;line-height:1.15;margin-bottom:10px">La ligue sportive de la zone Europe Ibérique</h3>
@@ -959,6 +965,7 @@ $('#timeline').innerHTML = !evs.length ? todo("Événements de l'année : journ�
   evs.map((e,i)=>{const d=new Date(e.debut),f=e.fin?new Date(e.fin):null;const past=daysTo(e.fin||e.debut)<0;const n=daysTo(e.debut);
     const dt = e.dates ? e.dates : f&&f.getTime()!==d.getTime() ? `${d.getDate()} – ${f.getDate()} ${MOIS[f.getMonth()]}` : `${d.getDate()} ${MOIS[d.getMonth()]}`;
     return `<div class="ev ${past?'past':''} ${i===nextIdx?'next':''}"><div style="font-weight:700;color:var(--azul)">${dt}</div><div><b>${esc(e.titre)}</b><div class="small">${esc(e.public||'')}${e.lieu?' · '+esc(e.lieu):''}</div></div><div>${past?'<span class="small">Terminé</span>':e.dates?'<span class="pill">Dates à confirmer</span>':n>0?`<span class="pill">Dans ${n} jours</span>`:'<span class="pill">En cours</span>'}</div></div>`}).join('');
+if(ETAB.ligueUrl) $('#ligueVis').href = ETAB.ligueUrl;
 $('#ligueBtn').innerHTML = ETAB.ligueUrl ? `<a class="btn btn-dark" href="${ETAB.ligueUrl}" target="_blank">Ouvrir l'application de la ligue →</a>` : '<span class="todo-chip">Lien de la ligue ZEI à fournir</span>';
 
 // Équipe
