@@ -138,6 +138,11 @@ main{max-width:1240px;margin:auto;padding:22px 20px 120px;display:flex;flex-dire
 .brows .h{font-size:13px;font-weight:700;color:var(--soft)}
 .brows button{background:none;color:#A33B30;min-height:36px;padding:0}
 .st{font-size:14px;color:var(--soft);margin:0}
+.crits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.crits{grid-template-columns:1fr}}
+.crit{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+.crit .cl{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#F2C46B;font-weight:700;display:flex;align-items:center;justify-content:center}
+.crit input{border:0;padding:6px 4px}
 .del{background:none;color:#A33B30;font-weight:600;font-size:14px;min-height:36px;padding:6px 10px}
 </style>
 <section class="sec">
@@ -20395,7 +20400,7 @@ function renderItems(){
  $("items").innerHTML=S.items.map((it,ix)=>{
   const [sg,why]=suggest(it); const ty=it.type||"";
   const tdef=TYPES[ty]; const r=ranges(it.pts);
-  const extra=ty==="cum"?`<div><label for="cr${ix}">Critères observables <span class="hint">(un par ligne)</span></label><textarea id="cr${ix}" data-i="${ix}" data-f="crit" rows="4" placeholder="Ex. : se place debout au niveau du filet&#10;annonce le score à voix haute">${esc(it.crit)}</textarea></div>`
+  const extra=ty==="cum"?`<div><label>Critères observables <span class="hint">(un par encart)</span></label><div class="crits">${[0,1,2,3].map(k=>`<div class="crit"><span class="cl">${"ABCD"[k]}</span><input data-i="${ix}" data-cr="${k}" value="${esc((it.crit||"").split("\n")[k]||"")}" placeholder="${["Ex. : se place debout au niveau du filet","Ex. : annonce le score à voix haute","Ex. : siffle les fautes","Ex. : connaît le règlement (8/10 au quiz)"][k]}" aria-label="Critère ${"ABCD"[k]}, élément ${ix+1}"></div>`).join("")}</div></div>`
    :ty==="crx"?`<div class="grid g2"><div><label for="a1${ix}">Axe 1 (horizontal)</label><input id="a1${ix}" data-i="${ix}" data-f="ax1" value="${esc(it.ax1)}" placeholder="Ex. : nombre de marqueurs différents (1 à 4)"></div><div><label for="a2${ix}">Axe 2 (vertical)</label><input id="a2${ix}" data-i="${ix}" data-f="ax2" value="${esc(it.ax2)}" placeholder="Ex. : volume de points marqués"></div></div>`
    :ty==="chif"?`<div><label for="ms${ix}">Mesure retenue</label><input id="ms${ix}" data-i="${ix}" data-f="mes" value="${esc(it.mes)}" placeholder="Ex. : écart moyen au temps annoncé sur 3 × 500 m (en s)"></div>
 <div class="bar2"><label style="margin:0">Barème</label>
@@ -20437,6 +20442,7 @@ document.addEventListener("input",e=>{
  if(t.dataset.l!==undefined){const l=S.lecons[+t.dataset.l];l[t.dataset.f]=t.value; if(t.dataset.f==="t"){t.className=t.value;const q=t.parentNode.querySelector(".q");q.placeholder=t.value?"Critère, rôle, prestation…":"—"} tlSum();save();return}
  if(t.dataset.i!==undefined){const it=S.items[+t.dataset.i];
   if(t.dataset.d!==undefined){it.d[+t.dataset.d]=t.value;save();return}
+  if(t.dataset.cr!==undefined){const c=(it.crit||"").split("\n");while(c.length<4)c.push("");c[+t.dataset.cr]=t.value;it.crit=c.slice(0,4).join("\n");save();return}
   if(t.dataset.ep!==undefined){const e=it.ep[+t.dataset.ep];if(t.dataset.es){(e[t.dataset.es]??=["","","",""])[+t.dataset.ej]=t.value}else e[t.dataset.ef]=t.value;save();return}
   const f=t.dataset.f; it[f]=t.value;
   if(f==="cg"){it.cg=+t.value;it.dom=DOMS[it.cg];renderItems()}
@@ -20600,7 +20606,7 @@ async function buildDocx(){
   for(const it of its){const r=ranges(it.pts),ty=TYPES[it.type];
    const comp=[P(it.elem||"Élément évalué",{bold:true,size:18,after:30,color:it.elem?INK:HINT}),P(CG[it.cg][0],{size:15,it:true,color:SOFT,after:30})];
    if(ty)comp.push(P([R("Type : ",{size:15,bold:true,color:"8A5A12"}),R(ty.t,{size:15,color:"8A5A12"})],{after:20}));
-   if(it.type==="cum"&&it.crit.trim())it.crit.split(/\n/).filter(x=>x.trim()).forEach((c,k)=>comp.push(P(String.fromCharCode(65+k)+". "+c.trim(),{size:15,after:10})));
+   if(it.type==="cum"&&it.crit.trim())it.crit.split(/\n/).forEach((c,k)=>{if(c.trim())comp.push(P("ABCDEFGH"[k]+". "+c.trim(),{size:15,after:10}))});
    if(it.type==="crx"&&(it.ax1||it.ax2)){comp.push(P("Axe 1 : "+(it.ax1||"…"),{size:15,after:10}));comp.push(P("Axe 2 : "+(it.ax2||"…"),{size:15,after:10}))}
    if(it.type==="chif"&&it.mes)comp.push(P("Mesure : "+it.mes,{size:15,after:10}));
    rows.push(TR([cell(it.afc?[P(it.afc,{size:15,after:0})]:[hint("AFC : …")],{w:cols2[0]}),cell([P(it.dom,{size:15,after:0})],{w:cols2[1]}),cell(comp,{w:cols2[2]}),
