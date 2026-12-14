@@ -428,6 +428,9 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
 .hero h1,.banner h1{text-shadow:0 2px 8px rgba(5,20,60,.35)}
 .hero .eyebrow,.banner .eyebrow{font-weight:800!important;text-shadow:0 1px 2px rgba(5,20,60,.4)}
 .hero .btn-ghost{font-weight:700;border-color:#fff}
+.chip{flex-wrap:wrap;row-gap:2px}
+.chip .lieu{flex-basis:100%;font-size:11px;font-weight:500;opacity:.8}
+table.prog td{min-width:150px}
 </style>
 </head>
 <body>
@@ -567,6 +570,9 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
         <div class="choices"><div class="choice"><b>4 / 4</b><span class="small">AFL 2 / AFL 3</span></div><div class="choice"><b>6 / 2</b><span class="small">AFL 2 / AFL 3</span></div><div class="choice"><b>2 / 6</b><span class="small">AFL 2 / AFL 3</span></div></div>
         <div class="section-head"><h2 class="section">Programmation <span>lycée</span></h2><div class="small" id="legendL"></div></div>
         <div id="progLycee"></div>
+        <div class="section-head"><h2 class="section">Les menus <span>de 1re</span></h2><span class="small">3 APSA dans 3 champs d'apprentissage différents.</span></div>
+        <div id="menus1re"></div>
+        <p class="small" style="margin-top:10px">Les menus de Terminale (certificatifs) figurent sur la page <a class="link" href="#bac">Protocole BAC</a>.</p>
       </div>
     </section>
 
@@ -782,9 +788,42 @@ const ETAB = {
   },
   equipe: [],                   // ex. [{nom:"Mme X Y", role:"Coordinatrice", mail:"…@lfcl.pt"}]
   // Programmation : liste d'APSA par niveau et par CA. grille: URL de la grille (facultatif)
-  progCollege: { "6e":{}, "5e":{}, "4e":{}, "3e":{} },     // ex. "6e": {CA1:[{apsa:"Demi-fond", grille:""}], ...}
-  progLycee:   { "2nde":{}, "1re":{}, "Terminale":{} },
-  menus: [],                    // ex. [{ca:"CA1", apsa:"Demi-fond"}, {ca:"CA4", apsa:"Badminton"}, {ca:"CA5", apsa:"Musculation"}]
+  // Programmation : par niveau et par CA — apsa, lieu, grille (URL du PDF, facultatif)
+  progCollege: {
+    "6e": { CA1:[{apsa:"Demi-fond", lieu:"Piste cantine"}],
+            CA2:[{apsa:"Natation", lieu:"GCP"}],
+            CA3:[{apsa:"Danse", lieu:"Gymnase lycée"},{apsa:"Gymnastique", lieu:"Gymnase lycée"}],
+            CA4:[{apsa:"Tennis de table", lieu:"Gymnase lycée"},{apsa:"Tag rugby", lieu:"½ campo Inatel"}] },
+    "5e": { CA1:[{apsa:"Biathlon (vortex, 40 m, longueur)", lieu:"Piste Inatel"}],
+            CA4:[{apsa:"Basket-ball", lieu:"CNN"},{apsa:"Badminton", lieu:"Pavilhão Inatel"}] },
+    "4e": { CA1:[{apsa:"Relais 2 × 40 m", lieu:"Piste Inatel"}],
+            CA4:[{apsa:"Badminton", lieu:"Boa Hora"},{apsa:"Ultimate", lieu:"½ campo Inatel"}] },
+    "3e": { CA1:[{apsa:"Triathlon (vortex, triple saut, 50 m haies)"}],
+            CA4:[{apsa:"Padel", lieu:"CIT"},{apsa:"Volley-ball", lieu:"⅔ pavillon"}] }
+  },
+  // 2nde : APSA ; 1re et Terminale : calculées automatiquement à partir des menus ci-dessous
+  progLycee: {
+    "2nde": { CA2:[{apsa:"Sauvetage aquatique", lieu:"CNN"}],
+              CA4:[{apsa:"Tennis de table", lieu:"Gymnase lycée"}],
+              CA5:[{apsa:"Step", lieu:"Gymnase lycée"}] },
+    "1re": {}, "Terminale": {}
+  },
+  // Menus de 1re (formation) et menus certificatifs de Terminale (bac)
+  menus1re: [
+    [{ca:"CA1", apsa:"Relais"}, {ca:"CA4", apsa:"Volley-ball"}, {ca:"CA3", apsa:"Acrosport"}],
+    [{ca:"CA4", apsa:"Badminton"}, {ca:"CA5", apsa:"Step"}, {ca:"CA1", apsa:"Natation vitesse"}],
+    [{ca:"CA1", apsa:"Relais"}, {ca:"CA4", apsa:"Basket-ball"}, {ca:"CA5", apsa:"Step"}],
+    [{ca:"CA2", apsa:"Escalade"}, {ca:"CA4", apsa:"Ultimate"}, {ca:"CA3", apsa:"Danse"}],
+    [{ca:"CA4", apsa:"Padel"}, {ca:"CA2", apsa:"Sauvetage aquatique"}, {ca:"CA1", apsa:"Relais vitesse"}]
+  ],
+  menus: [
+    [{ca:"CA1", apsa:"Relais"}, {ca:"CA4", apsa:"Volley-ball"}, {ca:"CA3", apsa:"Acrosport"}],
+    [{ca:"CA4", apsa:"Badminton"}, {ca:"CA5", apsa:"Step"}, {ca:"CA1", apsa:"Natation vitesse"}],
+    [{ca:"CA5", apsa:"Step"}, {ca:"CA1", apsa:"Pentabond"}, {ca:"CA4", apsa:"Basket-ball"}],
+    [{ca:"CA2", apsa:"Escalade"}, {ca:"CA4", apsa:"Basket-ball"}, {ca:"CA3", apsa:"Danse"}],
+    [{ca:"CA4", apsa:"Padel"}, {ca:"CA2", apsa:"Sauvetage aquatique"}, {ca:"CA1", apsa:"Relais vitesse"}],
+    [{ca:"CA1", apsa:"Relais"}, {ca:"CA4", apsa:"Volley-ball"}, {ca:"CA3", apsa:"Acrosport"}]
+  ],
   options: { optionEPS: null, eppcs: null, sectionSportive: null }  // true / false une fois confirmé
 };
 
@@ -976,10 +1015,11 @@ const legend = cas => cas.map(k=>`<span style="display:inline-flex;align-items:c
 function progTable(data, cas, labels){
   if(isEmpty(data)) return todo("Programmation des APSA par niveau et par champ d'apprentissage, avec les grilles d'évaluation (PDF) associées.");
   const head = `<tr><th style="border-color:var(--celeste)">Niveau</th>${cas.map(k=>`<th style="border-color:var(--${k.toLowerCase()})">${k} · ${labels[k].court}</th>`).join('')}</tr>`;
-  const rows = Object.entries(data).map(([niv,row])=>`<tr><td>${niv}</td>${cas.map(k=>`<td>${(row[k]&&row[k].length)?row[k].map(a=>`<a class="chip ${k.toLowerCase()}" ${a.grille?`href="${a.grille}" target="_blank"`:''}>${esc(a.apsa)}${a.grille?'<span class="dot"></span>':''}</a>`).join(''):'<span class="dash">—</span>'}</td>`).join('')}</tr>`).join('');
+  const rows = Object.entries(data).map(([niv,row])=>`<tr><td>${niv}</td>${cas.map(k=>`<td>${(row[k]&&row[k].length)?row[k].map(a=>`<a class="chip ${k.toLowerCase()}" ${a.grille?`href="${a.grille}" target="_blank"`:''}><span>${esc(a.apsa)}</span>${a.grille?'<span class="dot"></span>':''}${a.lieu?`<span class="lieu">📍 ${esc(a.lieu)}</span>`:''}</a>`).join(''):'<span class="dash">—</span>'}</td>`).join('')}</tr>`).join('');
   return `<div class="table-wrap"><table class="prog">${head}${rows}</table></div>`;
 }
 $('#progCollege').innerHTML = progTable(ETAB.progCollege,["CA1","CA2","CA3","CA4"],CA_COLLEGE);
+[['1re','menus1re'],['Terminale','menus']].forEach(([niv,key])=>{ const row={}; (ETAB[key]||[]).flat().forEach(x=>{ row[x.ca]=row[x.ca]||[]; if(!row[x.ca].some(a=>a.apsa===x.apsa)) row[x.ca].push({apsa:x.apsa}); }); if(ETAB.progLycee[niv] && !Object.keys(ETAB.progLycee[niv]).length) ETAB.progLycee[niv]=row; });
 $('#progLycee').innerHTML = progTable(ETAB.progLycee,["CA1","CA2","CA3","CA4","CA5"],CA_LYCEE);
 $('#legendC').innerHTML = legend(["CA1","CA2","CA3","CA4"]);
 $('#legendL').innerHTML = legend(["CA1","CA2","CA3","CA4","CA5"]);
@@ -989,8 +1029,9 @@ const fill = (sel,val,msg) => { const el=$(sel); if(val){ el.className=''; el.in
 fill('#bacCal',ETAB.bacCalendrier,"Périodes ou dates des épreuves de CCF au LFCL.");
 fill('#bacHarmo',ETAB.bacHarmonisation,"Instance de validation des référentiels et d'harmonisation des notes pour le LFCL (zone / académie de rattachement).");
 const menuCol=["var(--azul)","var(--cobalto)","var(--ca3)","var(--ca5)","var(--ca4)"];
-$('#menus').innerHTML = isEmpty(ETAB.menus) ? todo("Menus certificatifs de la session "+ETAB.sessionBac+" (3 APSA dans 3 CA différents par menu) et référentiels validés.") :
-  ETAB.menus.map((m,i)=>`<div class="menu-row"><div class="menu-num" style="background:${menuCol[i%5]}"><small>MENU</small><b>${i+1}</b></div><div class="menu-items">${m.map(x=>`<div class="menu-item"><span class="ca-tag bg-${x.ca.toLowerCase()}">${x.ca}</span><b>${esc(x.apsa)}</b></div>`).join('')}</div></div>`).join('');
+const menusHTML = list => list.map((m,i)=>`<div class="menu-row"><div class="menu-num" style="background:${menuCol[i%5]}"><small>MENU</small><b>${i+1}</b></div><div class="menu-items">${m.map(x=>`<div class="menu-item"><span class="ca-tag bg-${x.ca.toLowerCase()}">${x.ca}</span><b>${esc(x.apsa)}</b></div>`).join('')}</div></div>`).join('');
+$('#menus').innerHTML = isEmpty(ETAB.menus) ? todo("Menus certificatifs de la session "+ETAB.sessionBac+" (3 APSA dans 3 CA différents par menu) et référentiels validés.") : menusHTML(ETAB.menus);
+$('#menus1re').innerHTML = isEmpty(ETAB.menus1re) ? todo("Menus de 1re.") : menusHTML(ETAB.menus1re);
 
 // Inaptitudes
 $('#inaptCanal').outerHTML = ETAB.inaptCanal ? `<p class="small" style="margin-top:6px">${esc(ETAB.inaptCanal)}</p>` : `<div class="todo" style="margin-top:8px"><b>✎ À compléter</b><br>Canal utilisé au LFCL (Pronote, carnet, vie scolaire…).</div>`;
@@ -1034,6 +1075,33 @@ window.addEventListener('hashchange', route); route();
    Pour ajouter ou corriger une traduction : modifier I18N_PT (texte français exact → texte portugais).
    ===================================================================== */
 const I18N_PT = {
+"Demi-fond": "Meio-fundo",
+"Natation": "Natação",
+"Danse": "Dança",
+"Gymnastique": "Ginástica",
+"Tag rugby": "Tag rugby",
+"Biathlon (vortex, 40 m, longueur)": "Biatlo (vórtex, 40 m, salto em comprimento)",
+"Relais 2 × 40 m": "Estafetas 2 × 40 m",
+"Triathlon (vortex, triple saut, 50 m haies)": "Triatlo (vórtex, triplo salto, 50 m barreiras)",
+"Padel": "Padel",
+"Ultimate": "Ultimate",
+"Sauvetage aquatique": "Salvamento aquático",
+"Step": "Step",
+"Relais": "Estafetas",
+"Relais vitesse": "Estafetas de velocidade",
+"Acrosport": "Acrosport",
+"Natation vitesse": "Natação de velocidade",
+"Escalade": "Escalada",
+"Pentabond": "Pentassalto",
+"Piste cantine": "Pista da cantina",
+"Gymnase lycée": "Pavilhão do liceu",
+"Piste Inatel": "Pista Inatel",
+"⅔ pavillon": "⅔ do pavilhão",
+"Les menus": "Os menus",
+"de 1re": "de 1re",
+"3 APSA dans 3 champs d'apprentissage différents.": "3 APSA em 3 campos de aprendizagem diferentes.",
+"Les menus de Terminale (certificatifs) figurent sur la page": "Os menus de Terminale (de certificação) encontram-se na página",
+"MENU": "MENU",
 "La ligue Europe Ibérique": "A liga Europa Ibérica",
 "La ligue sportive scolaire AEFE-UNSS de la zone Europe Ibérique : calendrier des événements, établissements affiliés, résultats et actualités.": "A liga desportiva escolar AEFE-UNSS da zona Europa Ibérica: calendário dos eventos, escolas filiadas, resultados e notícias.",
 "& conditions": "& condições",
