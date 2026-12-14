@@ -150,6 +150,10 @@ main{max-width:1240px;margin:auto;padding:22px 20px 120px;display:flex;flex-dire
 .cx th.c0{background:none;text-align:left;color:var(--soft);font-weight:600}
 .cx td{border-radius:10px;padding:4px}.cx td input{text-align:center;font-weight:700;border:0;background:transparent;padding:8px 4px}
 .cxl{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px}.cxl span{display:inline-flex;gap:6px;align-items:center}.cxl i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.dre{display:flex;flex-direction:column;gap:8px}.dreh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dreh b{color:var(--navy);font-size:14px}
+.drr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:900px){.drr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.drc{border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.dri{display:flex;gap:6px;align-items:center;font-weight:500;font-size:14px;color:var(--ink)}.dri input{width:64px;padding:6px;text-align:center;font-weight:700}
 .del{background:none;color:#A33B30;font-weight:600;font-size:14px;min-height:36px;padding:6px 10px}
 </style>
 <section class="sec">
@@ -20354,13 +20358,13 @@ const PRINC=[["but","But de l'épreuve","Ce que l'élève doit réussir. Ex. : m
 const KEY="lfcl-eval-eps-v1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toString().replace(".",",");
-const newItem=(bloc,pts)=>({bloc,afc:"",cg:BLOC_CG[bloc],dom:DOMS[BLOC_CG[bloc]],elem:"",pts:pts??"",type:"",crit:"",ax1:"",ax2:"",mes:"",ep:[],fg:true,cp:["","","",""],l1:["","","",""],l2:["","","",""],wt:"eq",grid:null,gridMan:false,d:["","","",""]});
+const newItem=(bloc,pts)=>({bloc,afc:"",cg:BLOC_CG[bloc],dom:DOMS[BLOC_CG[bloc]],elem:"",pts:pts??"",type:"",crit:"",ax1:"",ax2:"",mes:"",ep:[],fg:true,cp:["","","",""],l1:["","","",""],l2:["","","",""],wt:"eq",grid:null,gridMan:false,dr:null,drMan:false,d:["","","",""]});
 const blank=()=>({ca:"CA4",apsa:"",niveau:"5e",nbl:9,auteur:"",but:"",situation:"",regles:"",orga:"",roles:"",indic:"",adapt:"",schema:null,lecons:Array.from({length:9},()=>({t:"",q:"",p:"",c:"",n:""})),items:[newItem("Motricité",12),newItem("Méthodes et outils",4),newItem("Rôles sociaux et règles",4)]});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.items)S=blank();
 S.lecons.forEach(l=>{l.c??="";l.n??=""});
-S.items.forEach(i=>{i.ep??=[];i.fg??=true;i.cp??=["","","",""];i.l1??=["","","",""];i.l2??=["","","",""];i.wt??="eq";i.grid??=null;i.gridMan??=false;delete i.bar});
+S.items.forEach(i=>{i.ep??=[];i.fg??=true;i.cp??=["","","",""];i.l1??=["","","",""];i.l2??=["","","",""];i.wt??="eq";i.grid??=null;i.gridMan??=false;i.dr??=null;i.drMan??=false;delete i.bar});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const msg=t=>{$("msg").textContent=t};
@@ -20406,19 +20410,33 @@ const cpOn=it=>it.type==="cum"&&(it.cp||[]).some(v=>String(v??"").trim()!=="");
 function cpTxt(it){if(!cpOn(it))return"Indiquez les points de chaque critère validé : la note sera la somme des critères validés.";const t=cpSum(it);return`Note = somme des points des critères validés · total possible : ${fmt(t)} pt${t>1?"s":""}${num(it.pts)!==null&&num(it.pts)!==t?` (attention : l'élément est noté sur ${fmt(num(it.pts))})`:""}.`}
 function crxCompute(it){const P=num(it.pts)||0;const w=it.wt==="a1"?[.6,.4]:it.wt==="a2"?[.4,.6]:[.5,.5];const st=P<=4?.25:.5;
  const g=[0,1,2,3].map(r=>[0,1,2,3].map(c=>{const v=P/7+P*6/7*(w[0]*c/3+w[1]*r/3);return Math.round(v/st)*st}));return g.map(r=>r.map(v=>fmt(v)))}
-function crxDeg(it,v){const P=num(it.pts)||0,x=num(v);if(!P||x===null)return-1;return Math.max(0,Math.min(3,Math.ceil(x/P*4-1e-9)-1))}
+function rng(it){const P=num(it.pts)||0;if(it.drMan&&Array.isArray(it.dr)&&it.dr.length===4)return it.dr.map(x=>[num(x[0]),num(x[1])]);const st=P<=4?.25:.5;const q=k=>Math.round(P*k/4/st)*st;return[0,1,2,3].map(k=>[q(k),q(k+1)])}
+function refreshDr(ix){const it=S.items[ix];const box=document.querySelectorAll(".it")[ix];if(!box)return;const old=box.querySelector(".dre");const html=drEditor(it,ix);
+ if(it.type==="crx"){const el=$("cx"+ix);if(el)el.innerHTML=crxTable(it,ix);return}
+ if(old){if(html)old.outerHTML=html;else old.remove()}else if(html){const dg=box.querySelector(".degs");if(dg)dg.insertAdjacentHTML("afterend",html)}}
+function rtx(a){const[lo,hi]=a;if(lo===null||hi===null)return"… pts";return`${fmt(lo)} à ${fmt(hi)} pt${hi>1?"s":""}`}
+function itemRanges(it){return num(it.pts)?rng(it).map(rtx):["… pts","… pts","… pts","… pts"]}
+function crxDeg(it,v){const x=num(v);if(!num(it.pts)||x===null)return-1;const R=rng(it);for(let k=3;k>=0;k--){if(R[k][0]!==null&&x>R[k][0]-1e-9&&(k===0||x>R[k][0]))return k}return 0}
+function drCheck(it){const P=num(it.pts),R=rng(it);if(!P)return"";if(R.some(a=>a[0]===null||a[1]===null))return"Complétez toutes les fourchettes.";
+ for(let k=0;k<4;k++)if(R[k][0]>R[k][1])return`Degré ${k+1} : la borne basse dépasse la borne haute.`;
+ for(let k=1;k<4;k++)if(Math.abs(R[k][0]-R[k-1][1])>1e-9)return`Les degrés ${k} et ${k+1} ne se suivent pas (${fmt(R[k-1][1])} puis ${fmt(R[k][0])}).`;
+ if(R[0][0]!==0)return"Le degré 1 devrait commencer à 0.";if(Math.abs(R[3][1]-P)>1e-9)return`Le degré 4 devrait finir à ${fmt(P)} pts, les points de l'élément.`;return""}
+function drEditor(it,ix){if(cpOn(it)||!num(it.pts))return"";const R=rng(it);const w=drCheck(it);
+ return`<div class="dre"><div class="dreh"><b>Répartition des points dans les degrés</b><span class="hint">${it.drMan?"modifiée par l'enseignant":"proposition équilibrée, modifiable"}</span>${it.drMan?`<button class="ghost mini" data-drreset="${ix}">Revenir à la proposition</button>`:""}</div>
+ <div class="drr">${DEG.map((g,k)=>`<div class="drc" style="background:${g[2]}"><span style="color:${g[3]}">${g[0]}</span><span class="dri">de <input data-i="${ix}" data-dk="${k}" data-de="0" value="${R[k][0]===null?"":fmt(R[k][0])}" inputmode="decimal" aria-label="${g[0]}, de"> à <input data-i="${ix}" data-dk="${k}" data-de="1" value="${R[k][1]===null?"":fmt(R[k][1])}" inputmode="decimal" aria-label="${g[0]}, à"> pts</span></div>`).join("")}</div>
+ <p class="st" id="drw${ix}" style="color:#A33B30;margin:6px 0 0">${esc(w)}</p></div>`}
 function crxTable(it,ix){if(!it.grid||!it.gridMan)it.grid=crxCompute(it);
  const P=num(it.pts);if(!P)return`<p class="hint">Indiquez les points de l'élément pour calculer le tableau croisé.</p>`;
  const l1=it.l1.map((x,k)=>x||"Niveau "+(k+1)),l2=it.l2.map((x,k)=>x||"Niveau "+(k+1));
  return `<div class="cx"><table><thead><tr><th class="c0">${esc(it.ax2||"Axe 2")} ↓ · ${esc(it.ax1||"Axe 1")} →</th>${l1.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${[3,2,1,0].map(r=>`<tr><th>${esc(l2[r])}</th>${[0,1,2,3].map(c=>{const d=crxDeg(it,it.grid[r][c]);return`<td style="background:${d<0?"#fff":DEG[d][2]}"><input data-i="${ix}" data-gr="${r}" data-gc="${c}" value="${esc(it.grid[r][c])}" inputmode="decimal" aria-label="Note pour ${esc(l2[r])} et ${esc(l1[c])}" style="color:${d<0?"#1E2240":DEG[d][3]}"></td>`}).join("")}</tr>`).join("")}</tbody></table></div>
- <div class="cxl">${DEG.map((g,k)=>`<span><i style="background:${g[2]};border:1.5px solid ${g[3]}"></i>${g[0]} · ${ranges(it.pts)[k]}</span>`).join("")}</div>
+ <div style="margin-top:10px">${drEditor(it,ix)}</div>
  <p class="hint" style="margin:6px 0 0">${it.gridMan?"Répartition modifiée à la main. « Recalculer la répartition » revient au calcul automatique.":"Répartition calculée automatiquement : de "+it.grid[0][0]+" pt (niveau 1 sur les deux axes) à "+fmt(P)+" pts (niveau 4 sur les deux axes). Vous pouvez modifier chaque case."}</p>`}
 function ranges(p){p=+p||0;return[0,1,2,3].map(i=>p?`${fmt(p*i/4)} à ${fmt(p*(i+1)/4)} pt${p*(i+1)/4>1?"s":""}`:"… pts")}
 function renderItems(){
  const afcs=CA[S.ca].afc;
  $("items").innerHTML=S.items.map((it,ix)=>{
   const [sg,why]=suggest(it); const ty=it.type||"";
-  const tdef=TYPES[ty]; const r=ranges(it.pts);
+  const tdef=TYPES[ty]; const r=itemRanges(it);
   const extra=ty==="cum"?`<div><label>Critères observables <span class="hint">(un par encart)</span></label><div class="crits">${[0,1,2,3].map(k=>`<div class="crit"><span class="cl">${"ABCD"[k]}</span><input data-i="${ix}" data-cr="${k}" value="${esc((it.crit||"").split("\n")[k]||"")}" placeholder="${["Ex. : se place debout au niveau du filet","Ex. : annonce le score à voix haute","Ex. : siffle les fautes","Ex. : connaît le règlement (8/10 au quiz)"][k]}" aria-label="Critère ${"ABCD"[k]}, élément ${ix+1}"><input class="cp" type="number" min="0" step="0.25" data-i="${ix}" data-cp="${k}" value="${esc((it.cp||[])[k]??"")}" placeholder="pts" aria-label="Points du critère ${"ABCD"[k]}, élément ${ix+1}"><span class="cu">pt(s)</span></div>`).join("")}</div><p class="st" id="cps${ix}" style="margin-top:8px">${cpTxt(it)}</p></div>`
    :ty==="crx"?`<div class="grid g2"><div><label for="a1${ix}">Axe 1 · colonnes</label><input id="a1${ix}" data-i="${ix}" data-f="ax1" value="${esc(it.ax1)}" placeholder="Ex. : nombre de marqueurs différents"></div><div><label for="a2${ix}">Axe 2 · lignes</label><input id="a2${ix}" data-i="${ix}" data-f="ax2" value="${esc(it.ax2)}" placeholder="Ex. : volume de points marqués"></div></div>
 <div class="grid g2"><div><label>Niveaux de l'axe 1 <span class="hint">(du plus faible au plus fort, une colonne chacun)</span></label><div class="lv">${[0,1,2,3].map(k=>`<span class="ln">${k+1}</span><input data-i="${ix}" data-lv="l1" data-k="${k}" value="${esc(it.l1[k])}" placeholder="${["Ex. : 1 marqueur","Ex. : 2 marqueurs","Ex. : 3 marqueurs","Ex. : 4 marqueurs"][k]}" aria-label="Axe 1, niveau ${k+1}">`).join("")}</div></div>
@@ -20447,7 +20465,7 @@ ${(it.fg?[["f","Filles"],["g","Garçons"]]:[["t","Tous"]]).map(([sx,lb])=>`<span
 <div class="sug"><b>Proposition : ${TYPES[sg].t}.</b> ${esc(why)}</div>
 <div><label>Type d'évaluation</label><div class="types">${Object.entries(TYPES).map(([k,v])=>`<button data-i="${ix}" data-type="${k}" aria-pressed="${k===ty}">${k===sg?'<span class="star">★ </span>':""}${v.t}<small>${v.s}</small></button>`).join("")}</div></div>
 ${extra}
-${ty&&ty!=="crx"?`<div class="degs">${DEG.map((g,k)=>`<div class="deg" style="background:${g[2]}"><span class="t" style="color:${g[3]}">${g[0]} <span class="s">· ${g[1]}</span></span><textarea data-i="${ix}" data-d="${k}" rows="4" aria-label="${g[0]}, élément ${ix+1}" placeholder="${esc(tdef.ph?tdef.ph[k]:"")}">${esc(it.d[k])}</textarea><span class="p" style="color:${g[3]}">${cpOn(it)?"":r[k]}</span></div>`).join("")}</div>`:ty==="crx"?"":`<p class="hint" style="margin:0">Choisissez un type d'évaluation pour décrire les 4 degrés.</p>`}
+${ty&&ty!=="crx"?`<div class="degs">${DEG.map((g,k)=>`<div class="deg" style="background:${g[2]}"><span class="t" style="color:${g[3]}">${g[0]} <span class="s">· ${g[1]}</span></span><textarea data-i="${ix}" data-d="${k}" rows="4" aria-label="${g[0]}, élément ${ix+1}" placeholder="${esc(tdef.ph?tdef.ph[k]:"")}">${esc(it.d[k])}</textarea></div>`).join("")}</div>${drEditor(it,ix)}`:ty==="crx"?"":`<p class="hint" style="margin:0">Choisissez un type d'évaluation pour décrire les 4 degrés.</p>`}
 </article>`}).join("");
  total();
 }
@@ -20465,9 +20483,12 @@ document.addEventListener("input",e=>{
  if(t.dataset.l!==undefined){const l=S.lecons[+t.dataset.l];l[t.dataset.f]=t.value; if(t.dataset.f==="t"){t.className=t.value;const q=t.parentNode.querySelector(".q");q.placeholder=t.value?"Critère, rôle, prestation…":"—"} tlSum();save();return}
  if(t.dataset.i!==undefined){const it=S.items[+t.dataset.i];
   if(t.dataset.d!==undefined){it.d[+t.dataset.d]=t.value;save();return}
+  if(t.dataset.dk!==undefined){if(!it.drMan){it.dr=rng(it).map(a=>[a[0]===null?"":fmt(a[0]),a[1]===null?"":fmt(a[1])]);it.drMan=true}it.dr[+t.dataset.dk][+t.dataset.de]=t.value;
+   const k=+t.dataset.dk,e=+t.dataset.de;if(e===1&&k<3){it.dr[k+1][0]=t.value;const o=t.closest(".dre").querySelector(`[data-dk="${k+1}"][data-de="0"]`);if(o)o.value=t.value}if(e===0&&k>0){it.dr[k-1][1]=t.value;const o=t.closest(".dre").querySelector(`[data-dk="${k-1}"][data-de="1"]`);if(o)o.value=t.value}
+   const w=$("drw"+t.dataset.i);if(w)w.textContent=drCheck(it);const h=t.closest(".dre").querySelector(".dreh .hint");if(h)h.textContent="modifiée par l'enseignant";const hd=t.closest(".dre").querySelector(".dreh");if(hd&&!hd.querySelector("[data-drreset]"))hd.insertAdjacentHTML("beforeend",`<button class="ghost mini" data-drreset="${t.dataset.i}">Revenir à la proposition</button>`);if(it.type==="crx"){const tb=t.closest(".it").querySelector(".cx");if(tb){tb.querySelectorAll("td input").forEach(x=>{const d=crxDeg(it,x.value);x.parentNode.style.background=d<0?"#fff":DEG[d][2];x.style.color=d<0?"#1E2240":DEG[d][3]})}}save();return}
   if(t.dataset.lv!==undefined){it[t.dataset.lv][+t.dataset.k]=t.value;$("cx"+t.dataset.i).innerHTML=crxTable(it,+t.dataset.i);save();return}
   if(t.dataset.gr!==undefined){it.grid[+t.dataset.gr][+t.dataset.gc]=t.value;it.gridMan=true;const d=crxDeg(it,t.value);t.parentNode.style.background=d<0?"#fff":DEG[d][2];t.style.color=d<0?"#1E2240":DEG[d][3];save();return}
-  if(t.dataset.cp!==undefined){it.cp??=["","","",""];it.cp[+t.dataset.cp]=t.value;if(cpOn(it)){it.pts=String(cpSum(it));const pi=t.closest(".it").querySelector('[data-f="pts"]');if(pi)pi.value=it.pts;total()}const st=$("cps"+t.dataset.i);if(st)st.textContent=cpTxt(it);t.closest(".it").querySelectorAll(".deg .p").forEach(p=>p.textContent=cpOn(it)?"":"");if(!cpOn(it)){const r=ranges(it.pts);t.closest(".it").querySelectorAll(".deg .p").forEach((p,k)=>p.textContent=r[k])}save();return}
+  if(t.dataset.cp!==undefined){it.cp??=["","","",""];it.cp[+t.dataset.cp]=t.value;if(cpOn(it)){it.pts=String(cpSum(it));const pi=t.closest(".it").querySelector('[data-f="pts"]');if(pi)pi.value=it.pts;total()}const st=$("cps"+t.dataset.i);if(st)st.textContent=cpTxt(it);refreshDr(+t.dataset.i);save();return}
   if(t.dataset.cr!==undefined){const c=(it.crit||"").split("\n");while(c.length<4)c.push("");c[+t.dataset.cr]=t.value;it.crit=c.slice(0,4).join("\n");save();return}
   if(t.dataset.ep!==undefined){const e=it.ep[+t.dataset.ep];if(t.dataset.es){(e[t.dataset.es]??=["","","",""])[+t.dataset.ej]=t.value}else e[t.dataset.ef]=t.value;save();return}
   const f=t.dataset.f; it[f]=t.value;
@@ -20475,7 +20496,7 @@ document.addEventListener("input",e=>{
   else if(f==="bloc"){it.cg=BLOC_CG[it.bloc];it.dom=DOMS[it.cg];renderItems()}
   else if(f==="wt"){it.gridMan=false;$("cx"+t.dataset.i).innerHTML=crxTable(it,+t.dataset.i)}
   else if((f==="ax1"||f==="ax2")&&it.type==="crx"){const el=$("cx"+t.dataset.i);if(el){const a=document.activeElement;el.innerHTML=crxTable(it,+t.dataset.i)}}
-  else if(f==="pts"){if(it.type==="crx"){if(!it.gridMan)it.grid=null;const el=$("cx"+t.dataset.i);if(el)el.innerHTML=crxTable(it,+t.dataset.i)}const r=ranges(it.pts);t.closest(".it").querySelectorAll(".deg .p").forEach((p,k)=>p.textContent=r[k]);total()}
+  else if(f==="pts"){if(it.type==="crx"){if(!it.gridMan)it.grid=null;const el=$("cx"+t.dataset.i);if(el)el.innerHTML=crxTable(it,+t.dataset.i)}refreshDr(+t.dataset.i);total()}
   save()}
 });
 document.addEventListener("change",e=>{if(e.target.id==="ca"){S.ca=e.target.value;S.items.forEach(i=>{if(!CA[S.ca].afc.includes(i.afc))i.afc=""});all()}});
@@ -20487,6 +20508,7 @@ document.addEventListener("click",e=>{
   it.type=nt;renderItems();save();return}
  if(b.dataset.epadd!==undefined){S.items[+b.dataset.epadd].ep.push({nom:"",pts:"",f:["","","",""],g:["","","",""],t:["","","",""]});renderItems();save();return}
  if(b.dataset.epdel!==undefined){S.items[+b.dataset.epdel].ep.splice(+b.dataset.k,1);renderItems();save();return}
+ if(b.dataset.drreset!==undefined){const it=S.items[+b.dataset.drreset];it.drMan=false;it.dr=null;renderItems();save();return}
  if(b.dataset.recalc!==undefined){const it=S.items[+b.dataset.recalc];it.gridMan=false;it.grid=null;renderItems();save();msg("Répartition recalculée.");return}
  if(b.dataset.barfill!==undefined){fillDeg(+b.dataset.barfill);return}
  if(b.dataset.add){S.items.push(newItem(b.dataset.add,""));renderItems();save();return}
@@ -20632,7 +20654,7 @@ async function buildDocx(){
  const group=(t)=>TR([cell([P([R(t.toUpperCase(),{bold:true,color:BLUE,size:17}),R("   "+BSUB[t],{size:15,it:true,color:SOFT})],{after:0})],{w:W,fill:LIGHT,span:8,mt:40,mb:40})]);
  const rows=[head2];
  for(const bl of BLOCS){const its=S.items.filter(i=>i.bloc===bl);if(!its.length)continue;rows.push(group(bl));
-  for(const it of its){const r=ranges(it.pts),ty=TYPES[it.type];
+  for(const it of its){const r=itemRanges(it),ty=TYPES[it.type];
    const comp=[P(it.elem||"Élément évalué",{bold:true,size:18,after:30,color:it.elem?INK:HINT}),P(CG[it.cg][0],{size:15,it:true,color:SOFT,after:30})];
    if(ty)comp.push(P([R("Type : ",{size:15,bold:true,color:"8A5A12"}),R(ty.t,{size:15,color:"8A5A12"})],{after:20}));
    if(it.type==="cum"&&it.crit.trim()){it.crit.split(/\n/).forEach((c,k)=>{if(c.trim()){const v=num((it.cp||[])[k]);comp.push(P("ABCDEFGH"[k]+". "+c.trim()+(v!==null?"  ("+fmt(v)+" pt"+(v>1?"s":"")+")":""),{size:15,after:10}))}});if(cpOn(it))comp.push(P("Note = somme des points des critères validés",{size:15,it:true,bold:true,color:"8A5A12",after:10}))}
@@ -20655,7 +20677,7 @@ async function buildDocx(){
   const rws=[TR([h2((it.ax2||"Axe 2")+" ↓  ·  "+(it.ax1||"Axe 1")+" →",cc[0]),...l1.map((x,k)=>h2(x,cc[1+k]))],0,{header:true})];
   for(const r of [3,2,1,0])rws.push(TR([cell([P(l2[r],{bold:true,size:17,color:NAVY,after:0})],{w:cc[0],fill:LIGHT,va:VerticalAlign.CENTER}),...[0,1,2,3].map(c=>{const d=crxDeg(it,g[r][c]);return cell([P(String(g[r][c])+(num(g[r][c])!==null?" pt"+(num(g[r][c])>1?"s":""):""),{bold:true,size:20,color:d<0?INK:DC[d][1],align:AlignmentType.CENTER,after:0})],{w:cc[1+c],fill:d<0?undefined:DC[d][0],va:VerticalAlign.CENTER})})],520));
   bars.push(T(cc,rws));
-  bars.push(P(DEG.map((g2,k)=>g2[0]+" : "+ranges(it.pts)[k]).join("   ·   "),{size:15,color:SOFT,before:60,after:0}));
+  bars.push(P(DEG.map((g2,k)=>g2[0]+" : "+itemRanges(it)[k]).join("   ·   "),{size:15,color:SOFT,before:60,after:0}));
  });
  S.items.forEach((it,ix)=>{if(it.type!=="chif")return;const eps=(it.ep||[]).filter(e=>String(e.nom).trim()||[...Z4(e.f),...Z4(e.g),...Z4(e.t)].some(x=>x));if(!eps.length)return;
   bars.push(P([R((it.elem||"Élément "+(ix+1))+" · "+(it.pts?fmt(num(it.pts))+" pts":""),{bold:true,size:19,color:NAVY}),...(it.mes?[R("   "+it.mes,{size:16,it:true,color:SOFT})]:[])],{before:100,after:60}));
