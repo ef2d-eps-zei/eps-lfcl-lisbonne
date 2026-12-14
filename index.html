@@ -365,6 +365,14 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
 .sidebar .foot .sb-aefe img{max-width:236px!important;width:100%}
 @media (max-height:700px){.sidebar .brand img{max-width:190px}.sidebar .foot{display:block!important}.sidebar .foot .sb-aefe img{max-width:180px!important}.sidebar .friso,#sbYear{display:none}}
 @media (max-height:740px){.sidebar .foot .sb-aefe img{max-width:190px!important}.nav a{padding:6px 12px}}
+.hero h1{font-size:clamp(26px,3vw,40px)!important}
+.sb-flags{display:flex;justify-content:center;gap:12px;margin-bottom:10px}
+.flag-sb{height:30px;width:auto;border-radius:5px;box-shadow:0 3px 10px rgba(0,0,0,.3);outline:2px solid rgba(255,255,255,.85)}
+@media (max-height:740px){.flag-sb{height:24px}.sb-flags{margin-bottom:7px}}
+#sbYear{display:none}
+.sidebar .friso{height:22px;background-size:22px 22px;margin-bottom:0}
+@media (max-height:820px){.sidebar .brand img{max-width:210px}.sidebar .foot .sb-aefe img{max-width:200px!important}.flag-sb{height:24px}.sb-flags{margin-bottom:7px}.sidebar .foot .sb-aefe{margin-bottom:7px!important}}
+@media (max-height:730px){.sidebar .brand img{max-width:180px}.sidebar .foot .sb-aefe img{max-width:170px!important}.nav-label{padding:5px 12px 2px}}
 </style>
 </head>
 <body>
@@ -393,6 +401,7 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
     <div class="nav-label">Liens utiles</div>
     <nav class="nav" id="extLinks"></nav>
     <div class="foot">
+      <div class="sb-flags"><svg class="flag-sb" viewBox="0 0 600 400" role="img" aria-label="Drapeau du Portugal"><rect width="600" height="400" fill="#DA291C"/><rect width="240" height="400" fill="#046A38"/><g transform="translate(240 200)" fill="none" stroke="#FFE100" stroke-width="9"><circle r="78"/><ellipse rx="78" ry="26"/><ellipse rx="26" ry="78"/><path d="M-76 -18 Q0 -40 76 -18 M-76 18 Q0 40 76 18"/></g><g transform="translate(240 200)"><path d="M-44 -50 H44 V12 Q44 52 0 62 Q-44 52 -44 12 Z" fill="#DA291C"/><path d="M-30 -36 H30 V10 Q30 40 0 47 Q-30 40 -30 10 Z" fill="#fff"/><g fill="#003399"><rect x="-6" y="-26" width="12" height="16" rx="2"/><rect x="-6" y="-2" width="12" height="16" rx="2"/><rect x="-6" y="22" width="12" height="14" rx="2"/><rect x="-24" y="-2" width="12" height="16" rx="2"/><rect x="12" y="-2" width="12" height="16" rx="2"/></g></g></svg><svg class="flag-sb" viewBox="0 0 3 2" role="img" aria-label="Drapeau de la France"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg></div>
       <div class="sb-aefe" id="sbAefe"></div>
       <div class="friso"></div>
       <span id="sbYear"></span>
@@ -408,7 +417,7 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
         <div class="ring"></div><div class="sun"></div>
         <img class="emblem" data-img="emblem" alt="">
         <div class="eyebrow"><span class="tram-line"></span>Équipe EPS · <span class="js-year"></span></div>
-        <h1>L'EPS <em>au LFCL</em><svg class="flag-pt" viewBox="0 0 600 400" role="img" aria-label="Drapeau du Portugal"><rect width="600" height="400" fill="#DA291C"/><rect width="240" height="400" fill="#046A38"/><g transform="translate(240 200)" fill="none" stroke="#FFE100" stroke-width="9"><circle r="78"/><ellipse rx="78" ry="26"/><ellipse rx="26" ry="78"/><path d="M-76 -18 Q0 -40 76 -18 M-76 18 Q0 40 76 18"/></g><g transform="translate(240 200)"><path d="M-44 -50 H44 V12 Q44 52 0 62 Q-44 52 -44 12 Z" fill="#DA291C"/><path d="M-30 -36 H30 V10 Q30 40 0 47 Q-30 40 -30 10 Z" fill="#fff"/><g fill="#003399"><rect x="-6" y="-26" width="12" height="16" rx="2"/><rect x="-6" y="-2" width="12" height="16" rx="2"/><rect x="-6" y="22" width="12" height="14" rx="2"/><rect x="-24" y="-2" width="12" height="16" rx="2"/><rect x="12" y="-2" width="12" height="16" rx="2"/></g></g></svg></h1>
+        <h1>L'EPS au <em>Lycée Français Charles Lepierre</em></h1>
         <p>Programmes, évaluations, protocole du baccalauréat et vie de l'association sportive : tout le projet EPS du Lycée Français Charles Lepierre, au même endroit.</p>
         <div class="ctas">
           <a class="btn btn-light" href="#evaluation">Programmation &amp; grilles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
