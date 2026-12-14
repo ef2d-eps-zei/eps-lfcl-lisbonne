@@ -665,8 +665,17 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
       <h2 class="section">Calendrier <span>des événements</span></h2>
       <div class="timeline" id="timeline"></div>
 
-      <h2 class="section">La ligue <span>Europe Ibérique</span></h2>
-      <div class="card league">
+    </section>
+
+    <!-- ========== LIGUE ZEI ========== -->
+    <section class="page" id="p-ligue">
+      <div class="banner azulejo-bg">
+        <img class="emblem" data-img="emblem" alt="">
+        <div class="eyebrow"><span class="tram-line"></span>AEFE · UNSS</div>
+        <h1>La ligue Europe Ibérique</h1>
+        <p>La ligue sportive scolaire AEFE-UNSS de la zone Europe Ibérique : calendrier des événements, établissements affiliés, résultats et actualités.</p>
+      </div>
+      <div class="card league" style="margin-top:26px">
         <a class="vis" id="ligueVis" target="_blank" rel="noopener" aria-label="Ouvrir le site de la Ligue sportive ZEI"><img src="img/ligue-zei.jpg" alt="Aperçu de l'appli de la Ligue sportive Europe Ibérique"><span class="vis-cta">Ouvrir le site de la ligue ↗</span></a>
         <div class="txt">
           <div class="kicker">AEFE · UNSS</div>
@@ -865,8 +874,7 @@ $('#sbAefe').innerHTML = aefeHTML('');
 // Liens externes
 const ext = '<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg>';
 $('#extLinks').innerHTML =
-  `<a href="${ETAB.ligueUrl||'#as'}" ${ETAB.ligueUrl?'target="_blank"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Ligue ZEI ${ext}</a>`+
-  `<a href="${ETAB.certificatUrl||'#inaptitudes'}" ${ETAB.certificatUrl?'target="_blank"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13h6M9 17h6"/></svg>Certificat médical ${ext}</a>`;
+  `<a href="#ligue" data-p="ligue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Ligue ZEI</a>`;
 
 // Accueil : profil & couleur
 const P = ETAB.profil;
@@ -1007,7 +1015,7 @@ function route(){
   const p = (location.hash||'#accueil').slice(1);
   const id = document.getElementById('p-'+p) ? p : 'accueil';
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('active', s.id==='p-'+id));
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active', a.dataset.p===id));
+  document.querySelectorAll('#nav a, #extLinks a[data-p]').forEach(a=>a.classList.toggle('active', a.dataset.p===id));
   document.querySelector('.sidebar').classList.remove('open');
   window.scrollTo(0,0);
 }
@@ -1018,6 +1026,8 @@ window.addEventListener('hashchange', route); route();
    Pour ajouter ou corriger une traduction : modifier I18N_PT (texte français exact → texte portugais).
    ===================================================================== */
 const I18N_PT = {
+"La ligue Europe Ibérique": "A liga Europa Ibérica",
+"La ligue sportive scolaire AEFE-UNSS de la zone Europe Ibérique : calendrier des événements, établissements affiliés, résultats et actualités.": "A liga desportiva escolar AEFE-UNSS da zona Europa Ibérica: calendário dos eventos, escolas filiadas, resultados e notícias.",
 "& conditions": "& condições",
 "& domaines du socle": "& domínios do socle",
 "(BO n° 9 du 26 février 2026), qui remplace la circulaire de 2019. La note d'EPS compte avec un": "(BO n.º 9 de 26 de fevereiro de 2026), que substitui a circular de 2019. A nota de EPS conta com",
