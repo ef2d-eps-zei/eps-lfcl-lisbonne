@@ -416,6 +416,10 @@ mark{background:linear-gradient(transparent 60%,var(--espuma) 60%)}
 .hero h1,.hero p,.banner h1,.banner p{max-width:calc(100% - 290px)!important}
 @media (max-width:1180px){.sport-deco .tiles{grid-template-columns:repeat(2,58px);right:24px}.sport-deco .st{width:58px;height:58px}.sport-deco .st:nth-child(n+5){display:none}.hero h1,.hero p,.banner h1,.banner p{max-width:calc(100% - 170px)!important}}
 @media (max-width:860px){.sport-deco{display:none}.hero h1,.hero p,.banner h1,.banner p{max-width:none!important}}
+.week{grid-template-columns:1fr 1fr 2fr 1fr!important}
+.day.wide .slots{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+@media (max-width:1100px){.week{grid-template-columns:1fr 1fr!important}.day.wide{grid-column:span 2}}
+@media (max-width:860px){.week{grid-template-columns:1fr!important}.day.wide{grid-column:auto}.day.wide .slots{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -979,7 +983,7 @@ $('#certBtn').innerHTML = ETAB.certificatUrl ? `<a class="btn btn-light" href="$
 
 // AS : semaine
 $('#week').innerHTML = isEmpty(ETAB.semaineAS) ? todo("Créneaux hebdomadaires de l'AS : jour, horaire, activités, niveaux (collège / lycée).") :
-  `<div class="week">${JOURS_AS.map(j=>{const l=ETAB.semaineAS[j]||[];const tdy=j===jour;return `<div class="day ${tdy?'today':''}">${tdy?'<span class="today-tag">Aujourd\'hui</span>':''}<h4>${j}</h4><div class="cnt">${l.length?l.length+' créneau'+(l.length>1?'x':''):''}</div>${l.length?l.map(s=>slotHTML(s)).join(''):'<div class="none">Pas de créneau</div>'}</div>`}).join('')}</div>`;
+  `<div class="week">${JOURS_AS.filter(j=>(ETAB.semaineAS[j]||[]).length).map(j=>{const l=ETAB.semaineAS[j]||[];const tdy=j===jour;return `<div class="day ${tdy?'today':''} ${l.length>4?'wide':''}">${tdy?'<span class="today-tag">Aujourd\'hui</span>':''}<h4>${j}</h4><div class="cnt">${l.length?l.length+' créneau'+(l.length>1?'x':''):''}</div><div class="slots">${l.map(s=>slotHTML(s)).join('')}</div></div>`}).join('')}</div>`;
 $('#asInscription').innerHTML = ETAB.asInscription ? '📌 '+esc(ETAB.asInscription) : '<span class="todo-chip">À compléter</span> Modalités d\'inscription et cotisation.';
 $('#afficheBtn').innerHTML = ETAB.afficheAsUrl ? `<a class="btn btn-dark" href="${ETAB.afficheAsUrl}" target="_blank">Voir l'affiche ${ETAB.annee} →</a>` : '<span class="todo-chip">Affiche AS à fournir</span>';
 const nextIdx = evs.findIndex(e=>daysTo(e.fin||e.debut)>=0);
