@@ -20368,13 +20368,13 @@ const PRINC=[["but","But de l'épreuve","Ce que l'élève doit réussir. Ex. : m
 const KEY="lfcl-eval-eps-v1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toString().replace(".",",");
-const newItem=(bloc,pts)=>({bloc,afc:"",cg:BLOC_CG[bloc],dom:DOMS[BLOC_CG[bloc]],elem:"",pts:pts??"",type:"",crit:"",ax1:"",ax2:"",mes:"",ep:[],fg:true,cp:["","","",""],l1:["","","",""],l2:["","","",""],wt:"eq",grid:null,gridMan:false,dr:null,drMan:false,d:["","","",""]});
+const newItem=(bloc,pts)=>({bloc,afc:"",cg:BLOC_CG[bloc],dom:DOMS[BLOC_CG[bloc]],elem:"",pts:pts??"",type:"",crit:"",ax1:"",ax2:"",mes:"",ep:[],fg:true,cp:["","","",""],l1:["","","",""],l2:["","","",""],wt:"eq",grid:null,gridMan:false,dr:null,drMan:false,drMode:"range",dv:null,dvMan:false,d:["","","",""]});
 const blank=()=>({ca:"CA4",apsa:"",niveau:"5e",nbl:9,auteur:"",but:"",situation:"",regles:"",orga:"",roles:"",indic:"",adapt:"",schema:null,lecons:Array.from({length:9},()=>({t:"",q:"",p:"",c:"",n:""})),items:[newItem("Motricité",12),newItem("Méthodes et outils",4),newItem("Rôles sociaux et règles",4)]});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.items)S=blank();
 S.lecons.forEach(l=>{l.c??="";l.n??=""});
-S.items.forEach(i=>{i.ep??=[];i.fg??=true;i.cp??=["","","",""];i.l1??=["","","",""];i.l2??=["","","",""];i.wt??="eq";i.grid??=null;i.gridMan??=false;i.dr??=null;i.drMan??=false;delete i.bar});
+S.items.forEach(i=>{i.ep??=[];i.fg??=true;i.cp??=["","","",""];i.l1??=["","","",""];i.l2??=["","","",""];i.wt??="eq";i.grid??=null;i.gridMan??=false;i.dr??=null;i.drMan??=false;i.drMode??="range";i.dv??=null;i.dvMan??=false;delete i.bar});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const msg=t=>{$("msg").textContent=t};
@@ -20425,15 +20425,18 @@ function refreshDr(ix){const it=S.items[ix];const box=document.querySelectorAll(
  if(it.type==="crx"){const el=$("cx"+ix);if(el)el.innerHTML=crxTable(it,ix);return}
  if(old){if(html)old.outerHTML=html;else old.remove()}else if(html){const dg=box.querySelector(".degs");if(dg)dg.insertAdjacentHTML("afterend",html)}}
 function rtx(a){const[lo,hi]=a;if(lo===null||hi===null)return"… pts";return`${fmt(lo)} à ${fmt(hi)} pt${hi>1?"s":""}`}
-function itemRanges(it){return num(it.pts)?rng(it).map(rtx):["… pts","… pts","… pts","… pts"]}
-function crxDeg(it,v){const x=num(v);if(!num(it.pts)||x===null)return-1;const R=rng(it);for(let k=3;k>=0;k--){if(R[k][0]!==null&&x>R[k][0]-1e-9&&(k===0||x>R[k][0]))return k}return 0}
-function drCheck(it){const P=num(it.pts),R=rng(it);if(!P)return"";if(R.some(a=>a[0]===null||a[1]===null))return"Complétez toutes les fourchettes.";
+function fixv(it){const P=num(it.pts)||0;if(Array.isArray(it.dv)&&it.dvMan)return it.dv.map(num);const st=P<=4?.25:.5;return[0,1,2,3].map(k=>Math.round(P*(k+1)/4/st)*st)}
+const ptx=v=>v===null?"… pt":`${fmt(v)} pt${v>1?"s":""}`;
+function itemRanges(it){if(!num(it.pts))return["… pts","… pts","… pts","… pts"];return it.drMode==="fixed"?fixv(it).map(ptx):rng(it).map(rtx)}
+function crxDeg(it,v){const x=num(v);if(!num(it.pts)||x===null)return-1;if(it.drMode==="fixed"){const F=fixv(it);let d=0;for(let k=0;k<4;k++)if(F[k]!==null&&x>=F[k]-1e-9)d=k;return d}const R=rng(it);for(let k=3;k>=0;k--){if(R[k][0]!==null&&x>R[k][0]-1e-9&&(k===0||x>R[k][0]))return k}return 0}
+function drCheck(it){const P=num(it.pts),R=rng(it);if(!P)return"";
+ if(it.drMode==="fixed"){const F=fixv(it);if(F.some(v=>v===null))return"Complétez la valeur de chaque degré.";for(let k=1;k<4;k++)if(F[k]<=F[k-1])return`Le degré ${k+1} devrait valoir plus que le degré ${k}.`;if(F[3]>P+1e-9)return`Le degré 4 dépasse les points de l'élément (${fmt(P)}).`;if(Math.abs(F[3]-P)>1e-9)return`Le degré 4 vaut ${fmt(F[3])} pts : l'élément ne pourra pas atteindre ${fmt(P)} pts.`;return""}if(R.some(a=>a[0]===null||a[1]===null))return"Complétez toutes les fourchettes.";
  for(let k=0;k<4;k++)if(R[k][0]>R[k][1])return`Degré ${k+1} : la borne basse dépasse la borne haute.`;
  for(let k=1;k<4;k++)if(Math.abs(R[k][0]-R[k-1][1])>1e-9)return`Les degrés ${k} et ${k+1} ne se suivent pas (${fmt(R[k-1][1])} puis ${fmt(R[k][0])}).`;
  if(R[0][0]!==0)return"Le degré 1 devrait commencer à 0.";if(Math.abs(R[3][1]-P)>1e-9)return`Le degré 4 devrait finir à ${fmt(P)} pts, les points de l'élément.`;return""}
-function drEditor(it,ix){if(cpOn(it)||!num(it.pts))return"";const R=rng(it);const w=drCheck(it);
- return`<div class="dre"><div class="dreh"><b>Répartition des points dans les degrés</b><span class="hint">${it.drMan?"modifiée par l'enseignant":"proposition équilibrée, modifiable"}</span>${it.drMan?`<button class="ghost mini" data-drreset="${ix}">Revenir à la proposition</button>`:""}</div>
- <div class="drr">${DEG.map((g,k)=>`<div class="drc" style="background:${g[2]}"><span style="color:${g[3]}">${g[0]}</span><span class="dri">de <input data-i="${ix}" data-dk="${k}" data-de="0" value="${R[k][0]===null?"":fmt(R[k][0])}" inputmode="decimal" aria-label="${g[0]}, de"> à <input data-i="${ix}" data-dk="${k}" data-de="1" value="${R[k][1]===null?"":fmt(R[k][1])}" inputmode="decimal" aria-label="${g[0]}, à"> pts</span></div>`).join("")}</div>
+function drEditor(it,ix){if(cpOn(it)||!num(it.pts))return"";const R=rng(it),F=fixv(it),fx=it.drMode==="fixed";const w=drCheck(it);const man=fx?it.dvMan:it.drMan;
+ return`<div class="dre"><div class="dreh"><b>Points attribués à chaque degré</b><select data-i="${ix}" data-drmode="1" aria-label="Mode de répartition" style="width:auto;padding:6px 10px"><option value="range"${fx?"":" selected"}>Une fourchette par degré (de … à …)</option><option value="fixed"${fx?" selected":""}>Une valeur unique par degré</option></select><span class="hint">${man?"modifiée par l'enseignant":"proposition équilibrée, modifiable"}</span>${man?`<button class="ghost mini" data-drreset="${ix}">Revenir à la proposition</button>`:""}</div>
+ <div class="drr">${DEG.map((g,k)=>`<div class="drc" style="background:${g[2]}"><span style="color:${g[3]}">${g[0]}</span>${fx?`<span class="dri"><input data-i="${ix}" data-dv="${k}" value="${F[k]===null?"":fmt(F[k])}" inputmode="decimal" aria-label="${g[0]}, valeur"> pt(s)</span>`:`<span class="dri">de <input data-i="${ix}" data-dk="${k}" data-de="0" value="${R[k][0]===null?"":fmt(R[k][0])}" inputmode="decimal" aria-label="${g[0]}, de"> à <input data-i="${ix}" data-dk="${k}" data-de="1" value="${R[k][1]===null?"":fmt(R[k][1])}" inputmode="decimal" aria-label="${g[0]}, à"> pts</span>`}</div>`).join("")}</div>
  <p class="st" id="drw${ix}" style="color:#A33B30;margin:6px 0 0">${esc(w)}</p></div>`}
 function crxTable(it,ix){if(!it.grid||!it.gridMan)it.grid=crxCompute(it);
  const P=num(it.pts);if(!P)return`<p class="hint">Indiquez les points de l'élément pour calculer le tableau croisé.</p>`;
@@ -20493,6 +20496,10 @@ document.addEventListener("input",e=>{
  if(t.dataset.l!==undefined){const l=S.lecons[+t.dataset.l];l[t.dataset.f]=t.value; if(t.dataset.f==="t"){t.className=t.value;const q=t.parentNode.querySelector(".q");q.placeholder=t.value?"Critère, rôle, prestation…":"—"} tlSum();save();return}
  if(t.dataset.i!==undefined){const it=S.items[+t.dataset.i];
   if(t.dataset.d!==undefined){it.d[+t.dataset.d]=t.value;save();return}
+  if(t.dataset.drmode){it.drMode=t.value;refreshDr(+t.dataset.i);save();return}
+  if(t.dataset.dv!==undefined){if(!it.dvMan){it.dv=fixv(it).map(v=>v===null?"":fmt(v));it.dvMan=true}it.dv[+t.dataset.dv]=t.value;const w=$("drw"+t.dataset.i);if(w)w.textContent=drCheck(it);
+   const h=t.closest(".dre").querySelector(".dreh .hint");if(h)h.textContent="modifiée par l'enseignant";const hd=t.closest(".dre").querySelector(".dreh");if(hd&&!hd.querySelector("[data-drreset]"))hd.insertAdjacentHTML("beforeend",`<button class="ghost mini" data-drreset="${t.dataset.i}">Revenir à la proposition</button>`);
+   if(it.type==="crx"){const tb=t.closest(".it").querySelector(".cx");if(tb)tb.querySelectorAll("td input").forEach(x=>{const d=crxDeg(it,x.value);x.parentNode.style.background=d<0?"#fff":DEG[d][2];x.style.color=d<0?"#1E2240":DEG[d][3]})}save();return}
   if(t.dataset.dk!==undefined){if(!it.drMan){it.dr=rng(it).map(a=>[a[0]===null?"":fmt(a[0]),a[1]===null?"":fmt(a[1])]);it.drMan=true}it.dr[+t.dataset.dk][+t.dataset.de]=t.value;
    const k=+t.dataset.dk,e=+t.dataset.de;if(e===1&&k<3){it.dr[k+1][0]=t.value;const o=t.closest(".dre").querySelector(`[data-dk="${k+1}"][data-de="0"]`);if(o)o.value=t.value}if(e===0&&k>0){it.dr[k-1][1]=t.value;const o=t.closest(".dre").querySelector(`[data-dk="${k-1}"][data-de="1"]`);if(o)o.value=t.value}
    const w=$("drw"+t.dataset.i);if(w)w.textContent=drCheck(it);const h=t.closest(".dre").querySelector(".dreh .hint");if(h)h.textContent="modifiée par l'enseignant";const hd=t.closest(".dre").querySelector(".dreh");if(hd&&!hd.querySelector("[data-drreset]"))hd.insertAdjacentHTML("beforeend",`<button class="ghost mini" data-drreset="${t.dataset.i}">Revenir à la proposition</button>`);if(it.type==="crx"){const tb=t.closest(".it").querySelector(".cx");if(tb){tb.querySelectorAll("td input").forEach(x=>{const d=crxDeg(it,x.value);x.parentNode.style.background=d<0?"#fff":DEG[d][2];x.style.color=d<0?"#1E2240":DEG[d][3]})}}save();return}
@@ -20518,7 +20525,7 @@ document.addEventListener("click",e=>{
   it.type=nt;renderItems();save();return}
  if(b.dataset.epadd!==undefined){S.items[+b.dataset.epadd].ep.push({nom:"",pts:"",f:["","","",""],g:["","","",""],t:["","","",""]});renderItems();save();return}
  if(b.dataset.epdel!==undefined){S.items[+b.dataset.epdel].ep.splice(+b.dataset.k,1);renderItems();save();return}
- if(b.dataset.drreset!==undefined){const it=S.items[+b.dataset.drreset];it.drMan=false;it.dr=null;renderItems();save();return}
+ if(b.dataset.drreset!==undefined){const it=S.items[+b.dataset.drreset];if(it.drMode==="fixed"){it.dvMan=false;it.dv=null}else{it.drMan=false;it.dr=null}renderItems();save();return}
  if(b.dataset.recalc!==undefined){const it=S.items[+b.dataset.recalc];it.gridMan=false;it.grid=null;renderItems();save();msg("Répartition recalculée.");return}
  if(b.dataset.barfill!==undefined){fillDeg(+b.dataset.barfill);return}
  if(b.dataset.add){S.items.push(newItem(b.dataset.add,""));renderItems();save();return}
@@ -20580,7 +20587,7 @@ document.addEventListener("change",async e=>{
 });
 const toB64=t=>{const u=new TextEncoder().encode(t);let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 const fromB64=b=>new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));
-function applyState(o){S=Object.assign(blank(),o);S.lecons.forEach(l=>{l.c??="";l.n??=""});S.items.forEach(i=>{i.ep??=[];i.fg??=true;i.cp??=["","","",""];i.l1??=["","","",""];i.l2??=["","","",""];i.wt??="eq";i.grid??=null;i.gridMan??=false;i.dr??=null;i.drMan??=false;delete i.bar});all()}
+function applyState(o){S=Object.assign(blank(),o);S.lecons.forEach(l=>{l.c??="";l.n??=""});S.items.forEach(i=>{i.ep??=[];i.fg??=true;i.cp??=["","","",""];i.l1??=["","","",""];i.l2??=["","","",""];i.wt??="eq";i.grid??=null;i.gridMan??=false;i.dr??=null;i.drMan??=false;i.drMode??="range";i.dv??=null;i.dvMan??=false;delete i.bar});all()}
 function parseDocx(xml){
  const doc=new DOMParser().parseFromString(xml,"application/xml");const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
  const kids=(e,n)=>[...e.childNodes].filter(x=>x.localName===n);
@@ -20618,8 +20625,9 @@ function parseDocx(xml){
       nr.slice(1,5).forEach((q,ri)=>{const lv=3-ri;l2[lv]=(q[0][0]||"").replace(/^N\d\s*·\s*/,"");g[lv]=[1,2,3,4].map(c=>(((q[c]||[])[0]||"").match(/([\d,\.]+)/)||["",""])[1])});it.l2=l2;it.grid=g;it.gridMan=true}
       const lg=(r[4]||[]).find(x=>/^Degré 1 :/.test(x));if(lg){const m=[...lg.matchAll(/([\d,\.]+)\s*à\s*([\d,\.]+)/g)].map(x=>[x[1].replace(",","."),x[2].replace(",",".")]);if(m.length===4){const prop=rng(it).map(a=>fmt(a[0])+"|"+fmt(a[1])).join();if(m.map(a=>fmt(+a[0])+"|"+fmt(+a[1])).join()!==prop){it.dr=m;it.drMan=true}}}
       o.items.push(it);continue}
-    const dr=[];for(let k=0;k<4;k++){const c=r[4+k];const last=c[c.length-1]||"";const m=last.match(/^([\d,\.]+)\s*à\s*([\d,\.]+)\s*pts?$/);
-     const body=m?c.slice(0,-1):c;it.d[k]=body.filter(x=>!/^Voir le /.test(x)).join("\n");if(m)dr.push([m[1].replace(",","."),m[2].replace(",",".")]);}
+    const dr=[];for(let k=0;k<4;k++){const c=r[4+k];const last=c[c.length-1]||"";const m=last.match(/^([\d,\.]+)\s*à\s*([\d,\.]+)\s*pts?$/);const m1=!m&&last.match(/^([\d,\.]+)\s*pts?$/);if(m1){(it._dv??=[])[k]=m1[1].replace(",",".")}
+     const body=(m||m1)?c.slice(0,-1):c;it.d[k]=body.filter(x=>!/^Voir le /.test(x)).join("\n");if(m)dr.push([m[1].replace(",","."),m[2].replace(",",".")]);}
+    if(it._dv&&it._dv.filter(x=>x!=null).length===4){it.drMode="fixed";it.dv=it._dv;it.dvMan=true}delete it._dv;
     if(dr.length===4){const prop=rng(it).map(a=>[fmt(a[0]),fmt(a[1])].join("|"));if(dr.map(a=>[fmt(+a[0]),fmt(+a[1])].join("|")).join()!==prop.join()){it.dr=dr;it.drMan=true}}
     o.items.push(it)}}
  }
