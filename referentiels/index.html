@@ -187,7 +187,8 @@ main{max-width:1240px;margin:auto;padding:22px 20px 120px;display:flex;flex-dire
 <p class="hint">Une fois la grille terminée, l'outil prépare les fiches qui servent à relever les résultats pendant l'évaluation : une fiche par élément évalué, adaptée à son type, puis une fiche de synthèse des notes.</p>
 <div class="fl" id="fl"></div>
 <div class="grid g2">
-<div><label for="eleves">Liste des élèves <span class="hint">(facultatif, un nom par ligne, copié depuis Pronote par exemple)</span></label><textarea id="eleves" data-k="eleves" rows="5" placeholder="Laissez vide pour des fiches avec des lignes à compléter à la main"></textarea></div>
+<div><label for="eleves">Liste des élèves <span class="hint">(facultatif, un nom par ligne, copié depuis Pronote par exemple)</span></label><textarea id="eleves" data-k="eleves" rows="5" placeholder="Laissez vide pour des fiches avec des lignes à compléter à la main"></textarea>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><label class="ghost mini" style="display:inline-flex;align-items:center;border-radius:10px;cursor:pointer;margin:0;padding:8px 14px">Importer une liste (CSV ou Excel)<input id="elevesIn" type="file" accept=".csv,.txt,.xlsx,.xls" hidden></label><span class="hint" id="elevesSt">Colonnes reconnues : Élève, ou Nom et Prénom.</span></div></div>
 <div><label for="nbEl">Nombre de lignes si la liste est vide</label><input id="nbEl" type="number" min="5" max="40" data-k="nbEl"><p class="hint" style="margin:8px 0 0">Les fiches sont en A4 paysage, à imprimer ou à remplir sur ordinateur.</p>
 <button class="go" id="ficheB" style="margin-top:12px;background:var(--ochre);color:var(--ink)">Télécharger les fiches de relevé (.docx)</button></div>
 </div>
@@ -20671,6 +20672,17 @@ document.getElementById("reloadIn").addEventListener("change",async e=>{const f=
  }catch(err){say("Impossible de recharger ce fichier ("+(err&&err.message||"erreur")+"). Utilisez un fichier Word téléchargé avec cet outil.")}
  window.scrollTo({top:0,behavior:"smooth"});
 });
+function namesFrom(rows){rows=rows.map(r=>r.map(c=>String(c??"").trim())).filter(r=>r.some(c=>c));if(!rows.length)return[];
+ const h=rows[0].map(c=>c.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""));
+ const iE=h.findIndex(c=>/^eleve|^nom (et|&) prenom|^nom prenom|^nom complet/.test(c)),iN=h.findIndex(c=>/^nom$|^nom de famille|^nom\b(?!.*prenom)/.test(c)),iP=h.findIndex(c=>/prenom/.test(c)&&!/^nom/.test(c));
+ const hasH=iE>=0||iN>=0||iP>=0;const body=hasH?rows.slice(1):rows;
+ return body.map(r=>{if(iE>=0)return r[iE];if(iN>=0||iP>=0)return[(iN>=0?r[iN]:""),(iP>=0?r[iP]:"")].filter(Boolean).join(" ");const t=r.filter(c=>c&&!/^\d+([.,]\d+)?$/.test(c));return t.slice(0,2).join(" ")}).map(x=>(x||"").replace(/\s+/g," ").trim()).filter(Boolean)}
+$("elevesIn").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const st=$("elevesSt");
+ try{let rows;if(/\.(csv|txt)$/i.test(f.name)){const tx=await f.text();const sep=tx.includes(";")?";":tx.includes("\t")?"\t":",";rows=tx.split(/\r?\n/).map(l=>l.split(sep).map(c=>c.replace(/^"|"$/g,"")))}
+  else{st.textContent="Lecture du fichier Excel…";await loadXLSX();const wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""})}
+  const n=namesFrom(rows);if(!n.length){st.textContent="Aucun nom trouvé dans ce fichier.";return}
+  S.eleves=n.join("\n");$("eleves").value=S.eleves;save();st.textContent=`${n.length} élève(s) importé(s) depuis ${f.name}. Vous pouvez corriger la liste ci-dessus.`}
+ catch(err){st.textContent="Import impossible ("+(err&&err.message||"erreur")+")."}});
 $("schemaIn").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
  const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{S.schema={url:rd.result,type:f.type.includes("png")?"png":"jpg",w:img.naturalWidth,h:img.naturalHeight};renderPrinc();save()};img.src=rd.result};rd.readAsDataURL(f);e.target.value=""});
 $("schemaDel").addEventListener("click",()=>{S.schema=null;renderPrinc();save()});
