@@ -213,14 +213,15 @@ body:not(.choosing) #chooser{display:none}
 .fl b{display:block;color:var(--navy);font-size:15px}.fl span{font-size:13px;color:var(--soft)}
 </style>
 <section class="sec">
-<h2><b>4</b> Outils de l'enseignant : fiches de relevé et calcul des notes</h2>
-<p class="hint">Une fois la grille terminée, l'outil prépare les fiches qui servent à relever les résultats pendant l'évaluation : une fiche par élément évalué, adaptée à son type, puis une fiche de synthèse des notes. Le tableur Excel reprend les mêmes relevés : vous saisissez ce que vous avez noté, il calcule les points de chaque élément et la note sur 20.</p>
+<h2><b>4</b> Outils de l'épreuve : fiches de relevé, fiches élèves et calcul des notes</h2>
+<p class="hint">Une fois la grille terminée, l'outil prépare les fiches qui servent à relever les résultats pendant l'évaluation : une fiche par élément évalué, adaptée à son type, puis une fiche de synthèse des notes. Les fiches élèves servent aux élèves pendant l'épreuve (fiche de match, tableau de poule, fiche d'observation, fiche de concours). Le tableur Excel reprend les mêmes relevés : vous saisissez ce que vous avez noté, il calcule les points de chaque élément et la note sur 20.</p>
 <div class="fl" id="fl"></div>
 <div class="grid g2">
 <div><label for="eleves">Liste des élèves <span class="hint">(facultatif, un nom par ligne, copié depuis Pronote par exemple)</span></label><textarea id="eleves" data-k="eleves" rows="5" placeholder="Laissez vide pour des fiches avec des lignes à compléter à la main"></textarea>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><label class="ghost mini" style="display:inline-flex;align-items:center;border-radius:10px;cursor:pointer;margin:0;padding:8px 14px">Importer une liste (CSV ou Excel)<input id="elevesIn" type="file" accept=".csv,.txt,.xlsx,.xls" hidden></label><span class="hint" id="elevesSt">Colonnes reconnues : Élève, ou Nom et Prénom.</span></div></div>
 <div><label for="nbEl">Nombre de lignes si la liste est vide</label><input id="nbEl" type="number" min="5" max="40" data-k="nbEl"><p class="hint" style="margin:8px 0 0">Les fiches sont en A4 paysage, à imprimer ou à remplir sur ordinateur.</p>
 <button class="go" id="ficheB" style="margin-top:12px;background:var(--ochre);color:var(--ink)">Télécharger les fiches de relevé (.docx)</button>
+<button class="go" id="elvB" style="margin-top:10px;background:#3A5BA8;color:#fff">Télécharger les fiches élèves (.docx)</button>
 <button class="go" id="xlsB" style="margin-top:10px;background:#3E7D58;color:#fff">Télécharger le tableur de calcul des notes (.xlsx)</button></div>
 </div>
 </section>
@@ -20820,6 +20821,11 @@ $("ficheB").addEventListener("click",async()=>{
  msg("Préparation des fiches de relevé…");
  try{const blob=await buildDocx("fiches");await offer(fname("docx").replace("Referentiel_","Fiches_releve_"),blob)}catch(e){msg("Erreur pendant la création des fiches : "+e.message)}
 });
+$("elvB").addEventListener("click",async()=>{
+ if(!window.docx){msg("La bibliothèque Word n'est pas encore chargée, réessayez dans un instant.");return}
+ msg("Préparation des fiches élèves…");
+ try{const blob=await buildDocx("eleves");await offer(fname("docx").replace("Referentiel_","Fiches_eleves_"),blob)}catch(e){msg("Erreur pendant la création des fiches élèves : "+e.message)}
+});
 $("xlsB").addEventListener("click",async()=>{
  if(!S.items.some(i=>i.type)){msg("Choisissez d'abord un type d'évaluation pour au moins un élément.");return}
  msg("Préparation du tableur de calcul des notes…");
@@ -20956,6 +20962,61 @@ async function buildDocx(mode){
  const dataP=()=>new Paragraph({spacing:{before:0,after:0},children:[new TextRun({text:"LFCL-DATA:"+toB64(JSON.stringify(S))+":FIN",vanish:true,size:2,color:"FFFFFF"})]});
  const footer=new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[R("Équipe EPS · LFCL Lisbonne · grille générée avec l’outil de référentiels d’évaluation",{size:14,color:SOFT})]})]});
  const page={size:{width:11906,height:16838,orientation:PageOrientation.LANDSCAPE},margin:{top:420,bottom:380,left:M,right:M,footer:180}};
+ if(mode==="eleves"){
+  const sections=[];const sec=(title,ch)=>sections.push({properties:{page},footers:{default:footer},children:[header(title),stripP(),...ch]});
+  const txt=[S.situation,S.regles,S.orga,S.roles,S.indic,S.but].join(" ");
+  const hc=(t,w,o={})=>cell([P(t,{bold:true,color:o.color||"FFFFFF",size:o.size||16,after:0,align:o.left?undefined:AlignmentType.CENTER}),...(o.sub?[P(o.sub,{size:12,color:o.subc||"E6EAF7",after:0,align:AlignmentType.CENTER})]:[])],{w,fill:o.fill||NAVY,va:VerticalAlign.CENTER,mt:40,mb:40,span:o.span});
+  const ec=(w,t,o={})=>cell([P(t||"",{size:o.size||17,after:0,align:o.left?undefined:AlignmentType.CENTER,color:o.color||INK,bold:o.bold})],{w,fill:o.fill,va:VerticalAlign.CENTER,mt:30,mb:30,span:o.span});
+  const line=(labels)=>{const w=Math.floor(W/labels.length);return T(labels.map(()=>w),[TR(labels.map(l=>cell([P([R(l+" : ",{bold:true,size:17,color:NAVY}),R("……………………………",{size:17,color:HINT})],{after:0})],{w,borders:{top:none,bottom:none,left:none,right:none},mt:20,mb:20})),0)])};
+  const title=(t,s)=>[P([R(t,{font:"Josefin Sans",bold:true,size:30,color:NAVY}),R("   "+(S.apsa||""),{size:20,color:OCHRE,bold:true})],{after:40}),...(s?[P(s,{size:15,it:true,color:SOFT,after:80})]:[])];
+  const boxes=n=>Array(n).fill("☐").join(" ");
+  const ca4=S.ca==="CA4";const items=S.items.filter(i=>i.type);
+  // ---- fiche de match (CA4)
+  if(ca4){
+   const m=txt.match(/(\d)\s*(?:c|contre|x|vs)\s*(\d)/i);const indiv=/badminton|tennis de table|judo|lutte|boxe|escrime|padel/i.test(S.apsa||"")||/\bsimple\b/i.test(txt);
+   const n=m?+m[1]:(indiv?1:4);const rowsN=n>1?n+1:1;
+   let main="Points marqués";const extra=[];
+   items.filter(i=>i.type==="crx").forEach(i=>[i.ax1,i.ax2].forEach(a=>{const c=String(a||"").replace(/^moyenne (de|des)\s*/i,"").replace(/\s*par match\s*/i,"").replace(/^nombre de\s*/i,"").trim();if(!c||/marqueur/i.test(c))return;
+    if(/bonus|manière|maniere/i.test(c)){if(!extra.includes(c))extra.push(c[0].toUpperCase()+c.slice(1))}else if(/point|panier|but|essai/i.test(c)&&!/équipe|equipe/i.test(c))main=c[0].toUpperCase()+c.slice(1)}));
+   if(/manière|maniere/i.test(txt)&&!extra.some(e=>/manière|maniere/i.test(e)))extra.push("Points « manière »");
+   if(/bonus/i.test(txt)&&!extra.some(e=>/bonus/i.test(e))&&!extra.length)extra.push("Points bonus");
+   const fautes=/faute/i.test(txt)&&!indiv;const sets=/\bsets?\b/i.test(txt);
+   const NW2=3600,TW=2000,FW=fautes?2200:0;const rest=W-NW2-TW-FW;const ew=extra.length?Math.floor(rest*0.35/extra.length):0;const mw=rest-ew*extra.length;
+   const cols=[NW2,mw,...extra.map(()=>ew),...(fautes?[FW]:[]),TW];
+   const team=(lab)=>T(cols,[TR([hc(lab,W,{left:true,span:cols.length,fill:"3A5BA8"})],0),TR([hc(indiv?"Joueur":"Joueurs",NW2,{left:true}),hc(main,mw,{sub:"une case par point"}),...extra.map(e=>hc(e,ew,{sub:"une case par point"})),...(fautes?[hc("Fautes",FW)]:[]),hc("Total",TW)],0,{header:true}),
+     ...Array(rowsN).fill(0).map((_,r)=>TR([ec(NW2,r===n&&n>1?"(remplaçant)":"",{left:true,color:HINT}),ec(mw,boxes(Math.min(30,Math.round(mw/300))),{color:SOFT,size:18}),...extra.map(()=>ec(ew,boxes(Math.max(4,Math.round(ew/300))),{color:SOFT,size:18})),...(fautes?[ec(FW,boxes(5),{color:SOFT,size:18})]:[]),ec(TW,"",{fill:"FBF8F1"})],460))]);
+   const sc=sets?["Set 1","Set 2","Set 3"]:["Score final"];const sw=Math.floor((W-3600)/ (sc.length+1));
+   const score=T([3600,...sc.map(()=>sw),W-3600-sw*sc.length],[TR([hc("Résultat",3600,{left:true}),...sc.map(s=>hc(s,sw)),hc("Vainqueur",W-3600-sw*sc.length)],0),
+    ...[indiv?"Joueur A":"Équipe A",indiv?"Joueur B":"Équipe B"].map(t=>TR([ec(3600,t,{left:true,bold:true}),...sc.map(()=>ec(sw,"")),ec(W-3600-sw*sc.length,"☐",{size:22,color:SOFT})],420))]);
+   sec("Fiche élève · match",[...title("Fiche de match","À remplir par le secrétaire (ou l'observateur) pendant le match, puis à rendre à l'enseignant."),
+    line(["Date","Terrain","Poule"]),line(["Arbitre","Secrétaire",extra.length?"Observateur":"Chronomètre"]),P("",{after:60}),team(indiv?"Joueur A : ……………………………":"Équipe A : ……………………………"),P("",{after:100}),team(indiv?"Joueur B : ……………………………":"Équipe B : ……………………………"),P("",{after:100}),score,
+    P("",{after:80}),line(["Signature arbitre",indiv?"Signature joueurs":"Signature capitaines"])]);
+   // ---- tableau de poule
+   const pn=/poule de (\d)/i.exec(txt);const K=Math.min(6,Math.max(3,pn?+pn[1]:(/4 ou 5/.test(txt)?5:4)));const cw=Math.floor((W-3600-3*1500)/K);
+   const pc=[3600,...Array(K).fill(cw),1500,1500,W-3600-cw*K-3000];
+   sec("Fiche élève · poule",[...title("Tableau de poule","Dans chaque case : le score du match (ligne contre colonne). Puis les victoires, les points et le classement."),line(["Date","Poule","Terrain"]),P("",{after:60}),
+    T(pc,[TR([hc(indiv?"Joueur":"Équipe",3600,{left:true}),...Array(K).fill(0).map((_,k)=>hc(String.fromCharCode(65+k),cw)),hc("Victoires",1500),hc("Points",1500),hc("Classement",pc[pc.length-1])],0,{header:true}),
+     ...Array(K).fill(0).map((_,r)=>TR([ec(3600,String.fromCharCode(65+r)+" · ",{left:true,bold:true}),...Array(K).fill(0).map((_,c)=>ec(cw,r===c?"":"……  –  ……",{fill:r===c?"C9D3F0":undefined,color:HINT})),ec(1500,""),ec(1500,""),ec(pc[pc.length-1],"",{fill:"FBF8F1"})],560))])]);
+  }
+  // ---- fiches de concours (performance chiffrée)
+  items.filter(i=>i.type==="chif").forEach(it=>{const eps=hasEp(it)?it.ep.filter(e=>String(e.nom).trim()):[{nom:it.mes||it.elem||"Performance"}];const proj=/projet/i.test(txt);const fg=hasEp(it)&&it.fg;
+   eps.forEach(e=>{const fixed=[3600,...(fg?[900]:[]),...(proj?[2000]:[])];const rest=W-fixed.reduce((a,b)=>a+b,0);const ew=Math.floor(rest/4);const cols=[...fixed,ew,ew,ew,rest-ew*3];
+    sec("Fiche élève · concours",[...title("Fiche de concours · "+e.nom,"Le juge mesure ou chronomètre, le secrétaire note chaque essai puis entoure la meilleure performance."),line(["Juge","Secrétaire","Date"]),P("",{after:60}),
+     T(cols,[TR([hc("Athlète",3600,{left:true}),...(fg?[hc("F / G",900)]:[]),...(proj?[hc("Projet annoncé",2000)]:[]),hc("Essai 1",ew),hc("Essai 2",ew),hc("Essai 3",ew),hc("Meilleure performance",cols[cols.length-1])],0,{header:true}),
+      ...Array(12).fill(0).map(()=>TR([ec(3600,"",{left:true}),...(fg?[ec(900,"")]:[]),...(proj?[ec(2000,"")]:[]),ec(ew,""),ec(ew,""),ec(ew,""),ec(cols[cols.length-1],"",{fill:"FBF8F1",bold:true})],420))])])})});
+  // ---- fiches d'observation (critères cumulés)
+  items.filter(i=>i.type==="cum").forEach(it=>{const cr=(it.crit||"").split("\n").map(x=>x.replace(/^\s*[-•]\s*/,"").replace(/^Crit[eè]re\s*\d\s*:\s*/i,"").trim());
+   const cw=Math.floor((W-3400-2200-1500)/4);const cols=[3400,2200,cw,cw,cw,W-3400-2200-1500-cw*3,1500];
+   sec("Fiche élève · observation",[...title("Fiche d'observation · "+(it.elem||""),"L'observateur coche oui ou non pour chaque critère, à chaque fois que l'élève observé tient le rôle."),line(["Observateur","Date"]),P("",{after:60}),
+    T(cols,[TR([hc("Élève observé",3400,{left:true}),hc(ca4?"Match":"Passage",2200),...[0,1,2,3].map(k=>hc("ABCD"[k],cols[2+k],{sub:(cr[k]||"Critère "+"ABCD"[k]).slice(0,60)})),hc("Critères validés",1500)],0,{header:true}),
+     ...Array(8).fill(0).map(()=>TR([ec(3400,"",{left:true}),ec(2200,""),...[0,1,2,3].map(k=>ec(cols[2+k],"oui ☐   non ☐",{color:SOFT,size:16})),ec(1500,"/ 4",{color:HINT})],520))])])});
+  // ---- tableau croisé hors CA4 : relevé par passage
+  if(!ca4)items.filter(i=>i.type==="crx").forEach(it=>{const cw=Math.floor((W-3400-2000)/2);const cols=[3400,2000,cw,W-3400-2000-cw];
+   sec("Fiche élève · relevé",[...title("Fiche de relevé · "+(it.elem||""),"Notez à chaque passage les deux valeurs observées."),line(["Observateur","Date"]),P("",{after:60}),
+    T(cols,[TR([hc("Élève",3400,{left:true}),hc("Passage",2000),hc(it.ax1||"Axe 1",cw),hc(it.ax2||"Axe 2",cols[3])],0,{header:true}),...Array(12).fill(0).map(()=>TR([ec(3400,"",{left:true}),ec(2000,""),ec(cw,""),ec(cols[3],"")],420))])])});
+  if(!sections.length)sec("Fiches élèves",[...title("Fiches élèves",""),P("Choisissez un type d'évaluation pour les éléments : les fiches élèves se construisent à partir de ces choix.",{size:18})]);
+  return Packer.toBlob(new Document({creator:"Équipe EPS LFCL",title:"Fiches élèves "+(S.apsa||""),styles:{default:{document:{run:{font:"Inter",size:19,color:INK}}}},sections}));
+ }
  if(mode==="fiches"){
   const names=(S.eleves||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const N=names.length||Math.max(5,Math.min(40,+S.nbEl||30));
   const nm=i=>names[i]||"";
