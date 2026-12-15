@@ -164,6 +164,7 @@ main{max-width:1240px;margin:auto;padding:22px 20px 120px;display:flex;flex-dire
 .drr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:900px){.drr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .drc{border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
 .dri{display:flex;gap:6px;align-items:center;font-weight:500;font-size:14px;color:var(--ink)}.dri input{width:64px;padding:6px;text-align:center;font-weight:700}
+.mv{display:inline-flex;gap:6px}.mv button:disabled{opacity:.35;cursor:default}
 .del{background:none;color:#A33B30;font-weight:600;font-size:14px;min-height:36px;padding:6px 10px}
 </style>
 <section class="sec">
@@ -20484,6 +20485,7 @@ ${(it.fg?[["f","Filles"],["g","Garçons"]]:[["t","Tous"]]).map(([sx,lb])=>`<span
   return `<article class="it">
 <div class="hd"><strong>Élément ${ix+1}</strong>
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select data-i="${ix}" data-f="bloc" aria-label="Bloc" style="width:auto">${BLOCS.map(b=>`<option${b===it.bloc?" selected":""}>${b}</option>`).join("")}</select>
+<span class="mv"><button class="ghost mini" data-mv="${ix}" data-d="-1" ${ix===0?"disabled":""} aria-label="Monter l'élément ${ix+1}" title="Monter">↑ Monter</button><button class="ghost mini" data-mv="${ix}" data-d="1" ${ix===S.items.length-1?"disabled":""} aria-label="Descendre l'élément ${ix+1}" title="Descendre">↓ Descendre</button></span>
 <button class="del" data-del="${ix}">Supprimer</button></div></div>
 <div class="grid g2">
 <div><label for="af${ix}">AFC visé</label><select id="af${ix}" data-i="${ix}" data-f="afc"><option value="">Choisir un AFC du ${S.ca}…</option>${afcs.map(a=>`<option${a===it.afc?" selected":""}>${esc(a)}</option>`).join("")}</select></div>
@@ -20546,6 +20548,7 @@ document.addEventListener("click",e=>{
  if(b.dataset.recalc!==undefined){const it=S.items[+b.dataset.recalc];it.gridMan=false;it.grid=null;renderItems();save();msg("Répartition recalculée.");return}
  if(b.dataset.barfill!==undefined){fillDeg(+b.dataset.barfill);return}
  if(b.dataset.add){S.items.push(newItem(b.dataset.add,""));renderItems();save();return}
+ if(b.dataset.mv!==undefined){const i=+b.dataset.mv,j=i+(+b.dataset.d);if(j<0||j>=S.items.length)return;[S.items[i],S.items[j]]=[S.items[j],S.items[i]];renderItems();total&&total();save();const el=document.querySelectorAll("#items article.it")[j];if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"});return}
  if(b.dataset.del!==undefined){S.items.splice(+b.dataset.del,1);renderItems();save();return}
 });
 
