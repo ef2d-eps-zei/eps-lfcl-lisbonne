@@ -20603,9 +20603,9 @@ function parseDocx(xml){
     else if(lab==="Points · coefficient"){const m=v.match(/\/\s*([\d,\.]+)(?:\s*·\s*coef\s*([\d,\.]+))?/);if(m){l.p=m[1].replace(",",".");l.c=(m[2]||"").replace(",",".")}}
     else if(lab==="Part de la note"){const m=v.match(/([\d,\.]+)/);if(m)l.p=m[1].replace(",",".")}
     else if(lab==="Compte pour")l.n=/interm/i.test(v)?"I":/finale/i.test(v)?"F":""}})}
-  if(rows[0]&&rows[0].length===8&&rows[0][0][0]==="AFC visés"){let bloc="Motricité";
+  if(rows[0]&&rows[0].length===8&&rows[0][0][0]==="AFC visés"){let bloc="Motricité";const trs5=kids(tb,"tr").filter(tr=>kids(tr,"tc").length===5);
    for(const r of rows.slice(1)){if(r.length===1){const t=(r[0][0]||"").toUpperCase();bloc=t.startsWith("MÉTHODES")?"Méthodes et outils":t.startsWith("RÔLES")?"Rôles sociaux et règles":"Motricité";continue}
-    if(r.length!==8)continue;const it=newItem(bloc,"");
+    if(r.length!==8&&r.length!==5)continue;const it=newItem(bloc,"");
     const afc=(r[0][0]||"");it.afc=CA[o.ca]&&CA[o.ca].afc.includes(afc)?afc:(/^AFC/.test(afc)?"":afc);
     const dm=r[1][0]||"";const di=DOMS.indexOf(dm);if(di>=0)it.dom=dm;
     const cp=r[2];it.elem=cp[0]==="Élément évalué"?"":(cp[0]||"");const cgi=CG.findIndex(c=>c[0]===cp[1]);if(cgi>=0)it.cg=cgi;
@@ -20614,6 +20614,10 @@ function parseDocx(xml){
      if(/^Colonnes : /.test(x))it.ax1=x.slice(11);if(/^Lignes : /.test(x))it.ax2=x.slice(9);if(/^Axe 1 : /.test(x))it.ax1=x.slice(8);if(/^Axe 2 : /.test(x))it.ax2=x.slice(8);if(/^Mesure : /.test(x))it.mes=x.slice(9)});
     it.crit=cr.join("\n").replace(/\n+$/,"");it.cp=cpp;
     const pm=(r[3][0]||"").match(/([\d,\.]+)/);if(pm)it.pts=pm[1].replace(",",".");
+    if(r.length===5){it.type="crx";const tr=trs5.shift();const nt=tr?tr.getElementsByTagNameNS(W,"tbl")[0]:null;if(nt){const nr=rowsOf(nt);it.l1=nr[0].slice(1,5).map(c=>c.slice(1).join(" "));const g=[[],[],[],[]],l2=[];
+      nr.slice(1,5).forEach((q,ri)=>{const lv=3-ri;l2[lv]=(q[0][0]||"").replace(/^N\d\s*·\s*/,"");g[lv]=[1,2,3,4].map(c=>(((q[c]||[])[0]||"").match(/([\d,\.]+)/)||["",""])[1])});it.l2=l2;it.grid=g;it.gridMan=true}
+      const lg=(r[4]||[]).find(x=>/^Degré 1 :/.test(x));if(lg){const m=[...lg.matchAll(/([\d,\.]+)\s*à\s*([\d,\.]+)/g)].map(x=>[x[1].replace(",","."),x[2].replace(",",".")]);if(m.length===4){const prop=rng(it).map(a=>fmt(a[0])+"|"+fmt(a[1])).join();if(m.map(a=>fmt(+a[0])+"|"+fmt(+a[1])).join()!==prop){it.dr=m;it.drMan=true}}}
+      o.items.push(it);continue}
     const dr=[];for(let k=0;k<4;k++){const c=r[4+k];const last=c[c.length-1]||"";const m=last.match(/^([\d,\.]+)\s*à\s*([\d,\.]+)\s*pts?$/);
      const body=m?c.slice(0,-1):c;it.d[k]=body.filter(x=>!/^Voir le /.test(x)).join("\n");if(m)dr.push([m[1].replace(",","."),m[2].replace(",",".")]);}
     if(dr.length===4){const prop=rng(it).map(a=>[fmt(a[0]),fmt(a[1])].join("|"));if(dr.map(a=>[fmt(+a[0]),fmt(+a[1])].join("|")).join()!==prop.join()){it.dr=dr;it.drMan=true}}
@@ -20722,6 +20726,15 @@ async function buildDocx(){
   lrow("Compte pour","Note intermédiaire ou finale",(l,i)=>cell([P(l.n==="I"?"Note interm.":l.n==="F"?"Note finale":"",{size:15,bold:true,color:l.n==="F"?NAVY:"9A5A13",after:0,align:AlignmentType.CENTER})],{w:tc[i+1],va:VerticalAlign.CENTER}))]);
  const legend=P([R("D",{bold:true,color:BLUE,size:16}),R(" diagnostique (sans note)    ",{size:16,color:SOFT}),R("F",{bold:true,color:"3E7D58",size:16}),R(" formative (sans note)    ",{size:16,color:SOFT}),R("C",{bold:true,color:"9A5A13",size:16}),R(" certificative en cours de séquence    ",{size:16,color:SOFT}),R("Finale",{bold:true,color:NAVY,size:16}),R(" fin de séquence    · Leçons vides : apprentissage.",{size:16,color:SOFT})],{before:40,after:0});
  // page 2
+ const crxDocx=(it,TW)=>{const g=(it.grid&&it.gridMan)?it.grid:crxCompute(it);const c0=Math.round(TW*0.27),cw=Math.floor((TW-c0)/4),cc=[c0,cw,cw,cw,TW-c0-cw*3];
+  const gap={style:BorderStyle.SINGLE,size:24,color:"FFFFFF"};const gB={top:gap,bottom:gap,left:gap,right:gap};
+  const l1=it.l1.map((x,k)=>x||"Niveau "+(k+1)),l2=it.l2.map((x,k)=>x||"Niveau "+(k+1));
+  const cl=(ch,o)=>new TableCell({width:{size:o.w,type:WidthType.DXA},shading:o.fill?{type:ShadingType.CLEAR,color:"auto",fill:o.fill}:undefined,borders:gB,margins:{top:30,bottom:30,left:60,right:60},verticalAlign:VerticalAlign.CENTER,children:ch});
+  const rws=[new TableRow({children:[cl([P((it.ax2||"Axe 2")+" ↓",{size:13,color:SOFT,after:0}),P((it.ax1||"Axe 1")+" →",{size:13,color:SOFT,after:0})],{w:cc[0]}),
+   ...l1.map((x,k)=>cl([P(String(k+1),{bold:true,size:20,color:"FFFFFF",align:AlignmentType.CENTER,after:0}),P(x,{size:13,color:"E6EAF7",align:AlignmentType.CENTER,after:0})],{w:cc[1+k],fill:NAVY}))]})];
+  for(const r of [3,2,1,0])rws.push(new TableRow({height:{value:360,rule:HeightRule.ATLEAST},children:[cl([P([R("N"+(r+1),{bold:true,size:15,color:DC[r][1]}),R(" · "+l2[r],{size:14,color:INK})],{after:0})],{w:cc[0],fill:DC[r][0]}),
+   ...[0,1,2,3].map(c=>{const d=crxDeg(it,g[r][c]);return cl([P(String(g[r][c]),{bold:true,size:20,color:INK,align:AlignmentType.CENTER,after:0})],{w:cc[1+c],fill:d<0?"FFFFFF":DC[d][0]})})]}));
+  return new Table({width:{size:TW,type:WidthType.DXA},columnWidths:cc,layout:TableLayoutType.FIXED,rows:rws})};
  const c2=[2500,1500,3000,850];const dW=Math.floor((W-c2.reduce((a,b)=>a+b))/4);const cols2=[...c2,dW,dW,dW,W-c2.reduce((a,b)=>a+b)-dW*3];
  const h2=(t,w)=>cell([P(t,{bold:true,color:"FFFFFF",size:17,after:0})],{w,fill:NAVY,borders:noB,va:VerticalAlign.CENTER});
  const head2=TR([h2("AFC visés",cols2[0]),h2("Domaine du socle",cols2[1]),h2("Compétences travaillées · éléments évalués",cols2[2]),h2("Points",cols2[3]),...DEG.map((g,i)=>cell([P(g[0],{bold:true,color:DC[i][1],size:18,after:0}),P(g[1],{size:15,color:DC[i][1],after:0})],{w:cols2[4+i],fill:DC[i][0],borders:noB,va:VerticalAlign.CENTER}))],0,{header:true});
@@ -20735,8 +20748,10 @@ async function buildDocx(){
    if(it.type==="cum"&&it.crit.trim()){it.crit.split(/\n/).forEach((c,k)=>{if(c.trim()){const v=num((it.cp||[])[k]);comp.push(P("ABCDEFGH"[k]+". "+c.trim()+(v!==null?"  ("+fmt(v)+" pt"+(v>1?"s":"")+")":""),{size:15,after:10}))}});if(cpOn(it))comp.push(P("Note = somme des points des critères validés",{size:15,it:true,bold:true,color:"8A5A12",after:10}))}
    if(it.type==="crx"){comp.push(P("Colonnes : "+(it.ax1||"axe 1"),{size:15,after:10}));comp.push(P("Lignes : "+(it.ax2||"axe 2"),{size:15,after:10}))}
    if(it.type==="chif"&&it.mes)comp.push(P("Mesure : "+it.mes,{size:15,after:10}));
-   rows.push(TR([cell(it.afc?[P(it.afc,{size:15,after:0})]:[hint("AFC : …")],{w:cols2[0]}),cell([P(it.dom,{size:15,after:0})],{w:cols2[1]}),cell(comp,{w:cols2[2]}),
-    cell([P(it.pts?fmt(+it.pts)+" pts":"… pts",{bold:true,color:it.pts?INK:HINT,size:18,align:AlignmentType.CENTER,after:0})],{w:cols2[3],va:VerticalAlign.CENTER}),
+   const base=[cell(it.afc?[P(it.afc,{size:15,after:0})]:[hint("AFC : …")],{w:cols2[0]}),cell([P(it.dom,{size:15,after:0})],{w:cols2[1]}),cell(comp,{w:cols2[2]}),
+    cell([P(it.pts?fmt(+it.pts)+" pts":"… pts",{bold:true,color:it.pts?INK:HINT,size:18,align:AlignmentType.CENTER,after:0})],{w:cols2[3],va:VerticalAlign.CENTER})];
+   if(it.type==="crx"&&num(it.pts)){const dw=cols2.slice(4).reduce((a,b)=>a+b);rows.push(TR([...base,cell([crxDocx(it,dw-240),P(DEG.map((g2,k)=>g2[0]+" : "+itemRanges(it)[k]).join("   ·   "),{size:14,color:SOFT,before:40,after:0})],{w:dw,span:4,mt:60,mb:60})],1100));continue}
+   rows.push(TR([...base,
     ...[0,1,2,3].map(k=>cell([...(it.type==="crx"&&num(it.pts)?[P("Voir le tableau croisé en annexe",{size:15,it:true,color:SOFT,after:10})]:it.type==="chif"&&hasEp(it)?[P("Voir le barème en annexe",{size:15,it:true,color:SOFT,after:10})]:it.d[k].trim()?lines(it.d[k],{size:15,after:10}):[P("",{after:0})]),P(cpOn(it)?"":r[k],{color:DC[k][1],size:15,bold:true,align:AlignmentType.RIGHT,after:0,before:40})],{w:cols2[4+k],borders:{top:thin,bottom:thin,right:thin,left:{style:BorderStyle.SINGLE,size:18,color:DC[k][0]}}}))],1100));
   }}
  const tot=S.items.reduce((a,i)=>a+(+i.pts||0),0);
@@ -20745,19 +20760,7 @@ async function buildDocx(){
   cell([P("La note de chaque élément correspond au degré atteint, dans la fourchette indiquée ; on additionne ensuite les éléments.",{size:15,it:true,color:"C9D3F0",after:0})],{w:cols2.slice(4).reduce((a,b)=>a+b),span:4,fill:NAVY,borders:noB,va:VerticalAlign.CENTER})]));
  const grid=T(cols2,rows);
  const bars=[];
- S.items.forEach((it,ix)=>{if(it.type!=="crx"||!num(it.pts))return;const g=(it.grid&&it.gridMan)?it.grid:crxCompute(it);
-  bars.push(P([R("Tableau croisé · "+(it.elem||"élément "+(ix+1))+" · "+fmt(num(it.pts))+" pts",{font:"Josefin Sans",bold:true,size:24,color:"3E7D58"})],{before:100,after:40}));
-  if(it.afc)bars.push(P([R("AFC : ",{size:17,color:SOFT}),R(it.afc,{size:17,it:true,color:SOFT})],{after:80}));
-  const c0=3300,cw=Math.floor((W-c0)/4),cc=[c0,cw,cw,cw,W-c0-cw*3];
-  const gap={style:BorderStyle.SINGLE,size:36,color:"FFFFFF"};const gB={top:gap,bottom:gap,left:gap,right:gap};
-  const l1=it.l1.map((x,k)=>x||"Niveau "+(k+1)),l2=it.l2.map((x,k)=>x||"Niveau "+(k+1));
-  const rws=[TR([cell([P((it.ax2||"Axe 2")+" ↓",{size:16,color:SOFT,after:0}),P((it.ax1||"Axe 1")+" →",{size:16,color:SOFT,after:0})],{w:cc[0],borders:gB,va:VerticalAlign.BOTTOM}),
-   ...l1.map((x,k)=>cell([P(String(k+1),{bold:true,size:30,color:"FFFFFF",align:AlignmentType.CENTER,after:0}),P(x,{size:16,color:"E6EAF7",align:AlignmentType.CENTER,after:0})],{w:cc[1+k],fill:NAVY,borders:gB,va:VerticalAlign.CENTER}))],0,{header:true})];
-  for(const r of [3,2,1,0])rws.push(TR([cell([P([R("N"+(r+1),{bold:true,size:20,color:DC[r][1]}),R(" · "+l2[r],{size:18,color:INK})],{after:0})],{w:cc[0],fill:DC[r][0],borders:gB,va:VerticalAlign.CENTER}),
-   ...[0,1,2,3].map(c=>{const d=crxDeg(it,g[r][c]);return cell([P(String(g[r][c]),{bold:true,size:30,color:INK,align:AlignmentType.CENTER,after:0})],{w:cc[1+c],fill:d<0?"FFFFFF":DC[d][0],borders:gB,va:VerticalAlign.CENTER})})],620));
-  bars.push(T(cc,rws));
-  bars.push(P([R("Note sur "+fmt(num(it.pts))+". ",{size:17,bold:true,color:INK}),...DEG.map((g2,k)=>R(g2[0]+" : "+itemRanges(it)[k]+(k<3?"   ·   ":""),{size:17,color:DC[k][1],bold:true}))],{before:80,after:0}));
- });
+
 
  S.items.forEach((it,ix)=>{if(it.type!=="chif")return;const eps=(it.ep||[]).filter(e=>String(e.nom).trim()||[...Z4(e.f),...Z4(e.g),...Z4(e.t)].some(x=>x));if(!eps.length)return;
   bars.push(P([R((it.elem||"Élément "+(ix+1))+" · "+(it.pts?fmt(num(it.pts))+" pts":""),{bold:true,size:19,color:NAVY}),...(it.mes?[R("   "+it.mes,{size:16,it:true,color:SOFT})]:[])],{before:100,after:60}));
@@ -20775,7 +20778,7 @@ async function buildDocx(){
  const doc=new Document({creator:"Équipe EPS LFCL",title:"Référentiel d’évaluation EPS "+(S.apsa||""),styles:{default:{document:{run:{font:"Inter",size:19,color:INK}}}},
   sections:[{properties:{page},footers:{default:footer},children:[header("Page 1 · principes de l’épreuve"),stripP(),H("1","Principes de l’épreuve","situation d’évaluation, schéma, organisation"),top1,H("2","Temporalité de l’évaluation sur la séquence","une colonne par leçon"),temp,legend]},
    {properties:{page},footers:{default:footer},children:[header("Page 2 · points et compétences"),stripP(),H("3","Répartition des points et compétences","AFC, domaines du socle, compétences travaillées, 4 degrés d’acquisition"),grid,...(bars.length?[]:[dataP()])]},
-   ...(bars.length?[{properties:{page},footers:{default:footer},children:[header("Annexe"),stripP(),H("4","Annexe","barèmes et tableaux croisés"),...bars,dataP()]}]:[])]});
+   ...(bars.length?[{properties:{page},footers:{default:footer},children:[header("Annexe"),stripP(),H("4","Annexe","barèmes"),...bars,dataP()]}]:[])]});
  return Packer.toBlob(doc);
 }
 window.__buildDocx=buildDocx;
