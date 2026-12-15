@@ -20783,7 +20783,11 @@ document.getElementById("reloadIn").addEventListener("change",async e=>{const f=
   say("Lecture du fichier Word…");await loadXLSX();const z=XLSX.CFB.read(new Uint8Array(await f.arrayBuffer()),{type:"array"});const ent=XLSX.CFB.find(z,"/word/document.xml");if(!ent)throw new Error("ce n'est pas un fichier Word valide");
   const xml=new TextDecoder().decode(ent.content);
   const all_t=[...xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map(m=>m[1]).join("");const dm=all_t.match(/LFCL-DATA:([A-Za-z0-9+/=]+):FIN/);
-  if(dm){applyState(JSON.parse(fromB64(dm[1])));say("Grille rechargée depuis "+f.name+" : toutes les cases sont remplies.");return}
+  if(dm){const data=JSON.parse(fromB64(dm[1]));let vis=null;try{vis=parseDocx(xml)}catch(_){}
+   const nz=v=>String(v??"").replace(/\s+/g," ").trim().toLowerCase();const els=o=>(o.items||[]).map(i=>nz(i.elem)).sort().join("|");
+   const stale=vis&&(nz(vis.apsa)!==nz(data.apsa)||nz(vis.but)!==nz(data.but)||nz(vis.situation)!==nz(data.situation)||els(vis)!==els(data));
+   if(stale){applyState(vis);say("Grille rechargée depuis "+f.name+" : le fichier a été complété ou modifié dans Word, l'outil a donc lu son contenu visible. Vérifiez les cases.");return}
+   applyState(data);say("Grille rechargée depuis "+f.name+" : toutes les cases sont remplies.");return}
   applyState(parseDocx(xml));say("Grille rechargée depuis "+f.name+" en lisant le contenu du fichier : vérifiez les cases, surtout si le fichier a été modifié dans Word.");
  }catch(err){say("Impossible de recharger ce fichier ("+(err&&err.message||"erreur")+"). Utilisez un fichier Word téléchargé avec cet outil.")}
  window.scrollTo({top:0,behavior:"smooth"});
