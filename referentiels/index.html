@@ -20781,6 +20781,12 @@ async function buildDocx(mode){
  const head2=TR([h2("AFC visés",cols2[0]),h2("Domaine du socle",cols2[1]),h2("Compétences travaillées · éléments évalués",cols2[2]),h2("Points",cols2[3]),...DEG.map((g,i)=>cell([P(g[0],{bold:true,color:DC[i][1],size:18,after:0}),P(g[1],{size:15,color:DC[i][1],after:0})],{w:cols2[4+i],fill:DC[i][0],borders:noB,va:VerticalAlign.CENTER}))],0,{header:true});
  const BSUB={"Motricité":"dimension motrice","Méthodes et outils":"s’entraîner, s’organiser, analyser","Rôles sociaux et règles":"arbitre, observateur, coach…"};
  const group=(t)=>TR([cell([P([R(t.toUpperCase(),{bold:true,color:BLUE,size:17}),R("   "+BSUB[t],{size:15,it:true,color:SOFT})],{after:0})],{w:W,fill:LIGHT,span:8,mt:40,mb:40})]);
+ const barCell=(it,k)=>{const out=[];const eps=(it.ep||[]).filter(e=>String(e.nom).trim()||[...Z4(e.f),...Z4(e.g),...Z4(e.t)].some(x=>x));const sx=it.fg?[["f","F"],["g","G"]]:[["t",""]];
+  eps.forEach((e,n)=>{const pr=num(e.pts)&&eps.length>1?ranges(e.pts):null;
+   if(eps.length>1||String(e.nom).trim())out.push(P(String(e.nom||"Épreuve "+(n+1)),{bold:true,size:14,color:SOFT,after:10,before:n?60:0}));
+   sx.forEach(([kk,lb])=>{const v=Z4(e[kk])[k];out.push(P([...(lb?[R(lb+" : ",{bold:true,size:15,color:DC[k][1]})]:[]),R(v||"…",{size:15,color:v?INK:HINT})],{after:10}))});
+   if(pr)out.push(P(pr[k],{size:14,bold:true,color:DC[k][1],after:10}));});
+  return out.length?out:[P("",{after:0})]};
  const rows=[head2];
  for(const bl of BLOCS){const its=S.items.filter(i=>i.bloc===bl);if(!its.length)continue;rows.push(group(bl));
   for(const it of its){const r=itemRanges(it),ty=TYPES[it.type];
@@ -20793,7 +20799,7 @@ async function buildDocx(mode){
     cell([P(it.pts?fmt(+it.pts)+" pts":"… pts",{bold:true,color:it.pts?INK:HINT,size:18,align:AlignmentType.CENTER,after:0})],{w:cols2[3],va:VerticalAlign.CENTER})];
    if(it.type==="crx"&&num(it.pts)){const dw=cols2.slice(4).reduce((a,b)=>a+b);rows.push(TR([...base,cell([crxDocx(it,dw-240),P(DEG.map((g2,k)=>g2[0]+" : "+itemRanges(it)[k]).join("   ·   "),{size:14,color:SOFT,before:40,after:0})],{w:dw,span:4,mt:60,mb:60})],1100));continue}
    rows.push(TR([...base,
-    ...[0,1,2,3].map(k=>cell([...(it.type==="crx"&&num(it.pts)?[P("Voir le tableau croisé en annexe",{size:15,it:true,color:SOFT,after:10})]:it.type==="chif"&&hasEp(it)?[P("Voir le barème en annexe",{size:15,it:true,color:SOFT,after:10})]:it.d[k].trim()?lines(it.d[k],{size:15,after:10}):[P("",{after:0})]),P(cpOn(it)?"":r[k],{color:DC[k][1],size:15,bold:true,align:AlignmentType.RIGHT,after:0,before:40})],{w:cols2[4+k],borders:{top:thin,bottom:thin,right:thin,left:{style:BorderStyle.SINGLE,size:18,color:DC[k][0]}}}))],1100));
+    ...[0,1,2,3].map(k=>cell([...(it.type==="crx"&&num(it.pts)?[P("Voir le tableau croisé en annexe",{size:15,it:true,color:SOFT,after:10})]:it.type==="chif"&&hasEp(it)?barCell(it,k):it.d[k].trim()?lines(it.d[k],{size:15,after:10}):[P("",{after:0})]),P(cpOn(it)?"":r[k],{color:DC[k][1],size:15,bold:true,align:AlignmentType.RIGHT,after:0,before:40})],{w:cols2[4+k],borders:{top:thin,bottom:thin,right:thin,left:{style:BorderStyle.SINGLE,size:18,color:DC[k][0]}}}))],1100));
   }}
  const tot=S.items.reduce((a,i)=>a+(+i.pts||0),0);
  rows.push(TR([cell([P("TOTAL",{bold:true,color:"FFFFFF",size:18,after:0,align:AlignmentType.RIGHT})],{w:cols2[0]+cols2[1]+cols2[2],span:3,fill:NAVY,borders:noB}),
@@ -20803,7 +20809,7 @@ async function buildDocx(mode){
  const bars=[];
 
 
- S.items.forEach((it,ix)=>{if(it.type!=="chif")return;const eps=(it.ep||[]).filter(e=>String(e.nom).trim()||[...Z4(e.f),...Z4(e.g),...Z4(e.t)].some(x=>x));if(!eps.length)return;
+ if(false)S.items.forEach((it,ix)=>{if(it.type!=="chif")return;const eps=(it.ep||[]).filter(e=>String(e.nom).trim()||[...Z4(e.f),...Z4(e.g),...Z4(e.t)].some(x=>x));if(!eps.length)return;
   bars.push(P([R((it.elem||"Élément "+(ix+1))+" · "+(it.pts?fmt(num(it.pts))+" pts":""),{bold:true,size:19,color:NAVY}),...(it.mes?[R("   "+it.mes,{size:16,it:true,color:SOFT})]:[])],{before:100,after:60}));
   const bw=Math.floor((W-2600-1200-1100)/4);const bc=[2600,1200,bw,bw,bw,W-2600-1200-1100-bw*3,1100];
   const brs=[TR([h2("Épreuve",bc[0]),h2("Sexe",bc[1]),...DEG.map((g,i)=>cell([P(g[0],{bold:true,color:DC[i][1],size:16,after:0})],{w:bc[2+i],fill:DC[i][0],borders:noB})),h2("Points",bc[6])],0,{header:true})];
