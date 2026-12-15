@@ -66,25 +66,25 @@ main{max-width:1240px;margin:auto;padding:22px 20px 120px;display:flex;flex-dire
 .chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media(max-width:1000px){.chs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.chs{grid-template-columns:1fr}}
-.ch{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:2px solid #DDE3F3;border-radius:16px;padding:16px 16px 18px;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,transform .15s,box-shadow .15s}
-.ch:hover,.ch:focus-visible{border-color:var(--ochre);transform:translateY(-2px);box-shadow:0 10px 24px rgba(30,34,64,.12)}
-.ch:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.ch .tg{font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--ochre);min-height:2.6em}
-.ch b{font-size:21px;line-height:1.15;color:var(--navy)}
-.ch .ds{color:var(--ink);font-size:13.5px;line-height:1.4}
-.ch ul{margin:2px 0 6px;padding-left:16px;color:var(--soft);font-size:12.5px;line-height:1.45}
-.ch .go{margin-top:auto;align-self:stretch;text-align:center;background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px}
-.ch.fut{background:#FBF1DE;border:2px dashed #C98A2E}.ch.fut .go{background:#C98A2E}
+.chc{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:2px solid #DDE3F3;border-radius:16px;padding:16px 16px 18px;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.chc:hover,.chc:focus-visible{border-color:var(--ochre);transform:translateY(-2px);box-shadow:0 10px 24px rgba(30,34,64,.12)}
+.chc:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.chc .tg{font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--ochre);min-height:2.6em}
+.chc b{font-size:21px;line-height:1.15;color:var(--navy)}
+.chc .ds{color:var(--ink);font-size:13.5px;line-height:1.4}
+.chc ul{margin:2px 0 6px;padding-left:16px;color:var(--soft);font-size:12.5px;line-height:1.45}
+.chc .go{margin-top:auto;align-self:stretch;text-align:center;background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px}
+.chc.fut{background:#FBF1DE;border:2px dashed #C98A2E}.chc.fut .go{background:#C98A2E}
 body.choosing main,body.choosing .bar,body.choosing #swMode{display:none!important}
 body:not(.choosing) #chooser{display:none}
 </style>
 <section id="chooser" aria-labelledby="chT"><h2 id="chT">Pour quel niveau rédigez-vous l'évaluation ?</h2>
 <p>Choisissez le niveau et le programme. Toutes les fonctions de l'outil sont les mêmes, seuls les textes officiels changent. Vous pourrez changer de niveau à tout moment.</p>
 <div class="chs">
-<button class="ch" type="button" data-mode="c3"><span class="tg">CYCLE 3 · EN VIGUEUR EN 2026-2027</span><b>6e · programme 2020</b><span class="ds">Programme du cycle 3 de 2020, appliqué en 6e jusqu'en juin 2027</span><ul><li>Attendus de fin de cycle 3 par champ d'apprentissage</li><li>Compétences générales et domaines du socle</li><li>Motricité, méthodes et outils, rôles sociaux</li></ul><span class="go">Ouvrir</span></button>
-<button class="ch" type="button" data-mode="college"><span class="tg">CYCLE 4</span><b>Collège · 5e, 4e, 3e</b><span class="ds">Programme du cycle 4</span><ul><li>Attendus de fin de cycle (AFC) par champ d'apprentissage</li><li>Compétences générales et domaines du socle</li><li>Motricité, méthodes et outils, rôles sociaux</li></ul><span class="go">Ouvrir</span></button>
-<button class="ch" type="button" data-mode="lycee"><span class="tg">LYCÉE GÉNÉRAL ET TECHNOLOGIQUE</span><b>Lycée · seconde</b><span class="ds">Programme d'EPS du lycée général et technologique</span><ul><li>Les 5 champs d'apprentissage et leurs attendus de fin de lycée (AFL)</li><li>Objectifs généraux</li><li>Un élément par AFL : AFL1, AFL2, AFL3</li></ul><span class="go">Ouvrir</span></button>
-<button class="ch fut" type="button" data-mode="c3n"><span class="tg">À VENIR · RENTRÉE SEPTEMBRE 2027</span><b>6e · programme 2027</b><span class="ds">Nouveau programme du cycle 3 (BO n° 22 du 28 mai 2026), appliqué en 6e à la rentrée 2027</span><ul><li>Les 4 nouveaux champs d'apprentissage et leurs 3 AFC</li><li>Objectifs généraux du collège</li><li>Un élément par AFC : AFC1, AFC2, AFC3</li></ul><span class="go">Ouvrir</span></button>
+<button class="chc" type="button" data-mode="c3"><span class="tg">CYCLE 3 · EN VIGUEUR EN 2026-2027</span><b>6e · programme 2020</b><span class="ds">Programme du cycle 3 de 2020, appliqué en 6e jusqu'en juin 2027</span><ul><li>Attendus de fin de cycle 3 par champ d'apprentissage</li><li>Compétences générales et domaines du socle</li><li>Motricité, méthodes et outils, rôles sociaux</li></ul><span class="go">Ouvrir</span></button>
+<button class="chc" type="button" data-mode="college"><span class="tg">CYCLE 4</span><b>Collège · 5e, 4e, 3e</b><span class="ds">Programme du cycle 4</span><ul><li>Attendus de fin de cycle (AFC) par champ d'apprentissage</li><li>Compétences générales et domaines du socle</li><li>Motricité, méthodes et outils, rôles sociaux</li></ul><span class="go">Ouvrir</span></button>
+<button class="chc" type="button" data-mode="lycee"><span class="tg">LYCÉE GÉNÉRAL ET TECHNOLOGIQUE</span><b>Lycée · seconde</b><span class="ds">Programme d'EPS du lycée général et technologique</span><ul><li>Les 5 champs d'apprentissage et leurs attendus de fin de lycée (AFL)</li><li>Objectifs généraux</li><li>Un élément par AFL : AFL1, AFL2, AFL3</li></ul><span class="go">Ouvrir</span></button>
+<button class="chc fut" type="button" data-mode="c3n"><span class="tg">À VENIR · RENTRÉE SEPTEMBRE 2027</span><b>6e · programme 2027</b><span class="ds">Nouveau programme du cycle 3 (BO n° 22 du 28 mai 2026), appliqué en 6e à la rentrée 2027</span><ul><li>Les 4 nouveaux champs d'apprentissage et leurs 3 AFC</li><li>Objectifs généraux du collège</li><li>Un élément par AFC : AFC1, AFC2, AFC3</li></ul><span class="go">Ouvrir</span></button>
 </div></section>
 <main>
 <style>
@@ -185,7 +185,7 @@ body:not(.choosing) #chooser{display:none}
 .lv .ln{width:26px;height:26px;border-radius:50%;background:var(--light);color:var(--navy);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 .cx{overflow-x:auto}.cx table{border-collapse:separate;border-spacing:4px;width:100%;min-width:520px}
 .cx th{font-size:13px;color:var(--navy);font-weight:700;padding:6px;text-align:center;background:var(--light);border-radius:8px}
-.cx th.ch{background:var(--navy);color:#fff}.cx th.ch b{display:block;font-size:20px}.cx th.ch small{display:block;font-weight:500;color:#E6EAF7}.cx td input{font-size:20px}
+.cx th.ch{background:var(--navy);color:#fff}.cx th.chc b{display:block;font-size:20px}.cx th.ch small{display:block;font-weight:500;color:#E6EAF7}.cx td input{font-size:20px}
 .cx th.c0{background:none;text-align:left;color:var(--soft);font-weight:600}
 .cx td{border-radius:10px;padding:4px}.cx td input{text-align:center;font-weight:700;border:0;background:transparent;padding:8px 4px}
 .cxl{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px}.cxl span{display:inline-flex;gap:6px;align-items:center}.cxl i{width:14px;height:14px;border-radius:4px;display:inline-block}
@@ -20545,8 +20545,10 @@ function tlSum(){
 const cpSum=it=>(it.cp||[]).reduce((a,v)=>a+(num(v)||0),0);
 const cpOn=it=>it.type==="cum"&&(it.cp||[]).some(v=>String(v??"").trim()!=="");
 function cpTxt(it){if(!cpOn(it))return"Indiquez les points de chaque critère validé : la note sera la somme des critères validés.";const t=cpSum(it);return`Note = somme des points des critères validés · total possible : ${fmt(t)} pt${t>1?"s":""}${num(it.pts)!==null&&num(it.pts)!==t?` (attention : l'élément est noté sur ${fmt(num(it.pts))})`:""}.`}
-function crxCompute(it){const P=num(it.pts)||0;const w=it.wt==="a1"?[.6,.4]:it.wt==="a2"?[.4,.6]:[.5,.5];const st=P<=4?.25:.5;
- const g=[0,1,2,3].map(r=>[0,1,2,3].map(c=>{const v=P/7+P*6/7*(w[0]*c/3+w[1]*r/3);return Math.round(v/st)*st}));return g.map(r=>r.map(v=>fmt(v)))}
+const nLv=(it,k)=>{const a=Z4(it[k]);return a[0]&&a[1]&&a[2]&&!a[3]?3:4};
+const crxDC=(r,n)=>Math.round(r*3/(n-1));
+function crxCompute(it){const P=num(it.pts)||0;const w=it.wt==="a1"?[.6,.4]:it.wt==="a2"?[.4,.6]:[.5,.5];const st=P<=4?.25:.5;const n1=nLv(it,"l1"),n2=nLv(it,"l2");
+ const g=[0,1,2,3].map(r=>[0,1,2,3].map(c=>{if(r>=n2||c>=n1)return null;const v=P/7+P*6/7*(w[0]*c/(n1-1)+w[1]*r/(n2-1));return Math.round(v/st)*st}));return g.map(r=>r.map(v=>v===null?"":fmt(v)))}
 function rng(it){const P=num(it.pts)||0;if(it.drMan&&Array.isArray(it.dr)&&it.dr.length===4)return it.dr.map(x=>[num(x[0]),num(x[1])]);const st=P<=4?.25:.5;const q=k=>Math.round(P*k/4/st)*st;return[0,1,2,3].map(k=>[q(k),q(k+1)])}
 function refreshDr(ix){const it=S.items[ix];const box=document.querySelectorAll(".it")[ix];if(!box)return;const old=box.querySelector(".dre");const html=drEditor(it,ix);
  if(it.type==="crx"){const el=$("cx"+ix);if(el)el.innerHTML=crxTable(it,ix);return}
@@ -20565,12 +20567,12 @@ function drEditor(it,ix){if(cpOn(it)||!num(it.pts))return"";const R=rng(it),F=fi
  return`<div class="dre"><div class="dreh"><b>Points attribués à chaque degré</b><select data-i="${ix}" data-drmode="1" aria-label="Mode de répartition" style="width:auto;padding:6px 10px"><option value="range"${fx?"":" selected"}>Une fourchette par degré (de … à …)</option><option value="fixed"${fx?" selected":""}>Une valeur unique par degré</option></select><span class="hint">${man?"modifiée par l'enseignant":"proposition équilibrée, modifiable"}</span>${man?`<button class="ghost mini" data-drreset="${ix}">Revenir à la proposition</button>`:""}</div>
  <div class="drr">${DEG.map((g,k)=>`<div class="drc" style="background:${g[2]}"><span style="color:${g[3]}">${g[0]}</span>${fx?`<span class="dri"><input data-i="${ix}" data-dv="${k}" value="${F[k]===null?"":fmt(F[k])}" inputmode="decimal" aria-label="${g[0]}, valeur"> pt(s)</span>`:`<span class="dri">de <input data-i="${ix}" data-dk="${k}" data-de="0" value="${R[k][0]===null?"":fmt(R[k][0])}" inputmode="decimal" aria-label="${g[0]}, de"> à <input data-i="${ix}" data-dk="${k}" data-de="1" value="${R[k][1]===null?"":fmt(R[k][1])}" inputmode="decimal" aria-label="${g[0]}, à"> pts</span>`}</div>`).join("")}</div>
  <p class="st" id="drw${ix}" style="color:#A33B30;margin:6px 0 0">${esc(w)}</p></div>`}
-function crxTable(it,ix){if(!it.grid||!it.gridMan)it.grid=crxCompute(it);
+function crxTable(it,ix){const n1=nLv(it,"l1"),n2=nLv(it,"l2");if(it.gridMan&&it.gridN&&(it.gridN[0]!==n1||it.gridN[1]!==n2))it.gridMan=false;if(!it.grid||!it.gridMan){it.grid=crxCompute(it);it.gridN=[n1,n2]}
  const P=num(it.pts);if(!P)return`<p class="hint">Indiquez les points de l'élément pour calculer le tableau croisé.</p>`;
- const l1=it.l1.map((x,k)=>x||"Niveau "+(k+1)),l2=it.l2.map((x,k)=>x||"Niveau "+(k+1));
- return `<div class="cx"><table><thead><tr><th class="c0">${esc(it.ax2||"Axe 2")} ↓ · ${esc(it.ax1||"Axe 1")} →</th>${l1.map((x,k)=>`<th class="ch"><b>${k+1}</b><small>${esc(x)}</small></th>`).join("")}</tr></thead><tbody>${[3,2,1,0].map(r=>`<tr><th style="background:${DEG[r][2]};color:${DEG[r][3]};text-align:left"><b>N${r+1}</b> · ${esc(l2[r])}</th>${[0,1,2,3].map(c=>{const d=crxDeg(it,it.grid[r][c]);return`<td style="background:${d<0?"#fff":DEG[d][2]}"><input data-i="${ix}" data-gr="${r}" data-gc="${c}" value="${esc(it.grid[r][c])}" inputmode="decimal" aria-label="Note pour ${esc(l2[r])} et ${esc(l1[c])}" style="color:${d<0?"#1E2240":DEG[d][3]}"></td>`}).join("")}</tr>`).join("")}</tbody></table></div>
+ const l1=it.l1.slice(0,n1).map((x,k)=>x||"Niveau "+(k+1)),l2=it.l2.slice(0,n2).map((x,k)=>x||"Niveau "+(k+1));const RR=[3,2,1,0].filter(r=>r<n2),CC=[0,1,2,3].filter(c=>c<n1);
+ return `<div class="cx"><table><thead><tr><th class="c0">${esc(it.ax2||"Axe 2")} ↓ · ${esc(it.ax1||"Axe 1")} →</th>${l1.map((x,k)=>`<th class="ch"><b>${k+1}</b><small>${esc(x)}</small></th>`).join("")}</tr></thead><tbody>${RR.map(r=>`<tr><th style="background:${DEG[crxDC(r,n2)][2]};color:${DEG[crxDC(r,n2)][3]};text-align:left"><b>N${r+1}</b> · ${esc(l2[r])}</th>${CC.map(c=>{const d=crxDeg(it,it.grid[r][c]);return`<td style="background:${d<0?"#fff":DEG[d][2]}"><input data-i="${ix}" data-gr="${r}" data-gc="${c}" value="${esc(it.grid[r][c])}" inputmode="decimal" aria-label="Note pour ${esc(l2[r])} et ${esc(l1[c])}" style="color:${d<0?"#1E2240":DEG[d][3]}"></td>`}).join("")}</tr>`).join("")}</tbody></table></div>
  <div style="margin-top:10px">${drEditor(it,ix)}</div>
- <p class="hint" style="margin:6px 0 0">${it.gridMan?"Répartition modifiée à la main. « Recalculer la répartition » revient au calcul automatique.":"Répartition calculée automatiquement : de "+it.grid[0][0]+" pt (niveau 1 sur les deux axes) à "+fmt(P)+" pts (niveau 4 sur les deux axes). Vous pouvez modifier chaque case."}</p>`}
+ <p class="hint" style="margin:6px 0 0">${it.gridMan?"Répartition modifiée à la main. « Recalculer la répartition » revient au calcul automatique.":"Répartition calculée automatiquement : de "+it.grid[0][0]+" pt (niveau 1 sur les deux axes) à "+fmt(P)+" pts (niveau le plus haut sur les deux axes). Vous pouvez modifier chaque case."}</p>`}
 function ranges(p){p=+p||0;return[0,1,2,3].map(i=>p?`${fmt(p*i/4)} à ${fmt(p*(i+1)/4)} pt${p*(i+1)/4>1?"s":""}`:"… pts")}
 function renderItems(){
  const afcs=CA[S.ca].afc;if(ST())S.items.forEach(i=>{if(!i.afc)i.afc=aflFor(i.bloc,S.ca)});
@@ -20579,8 +20581,8 @@ function renderItems(){
   const tdef=TYPES[ty]; const r=itemRanges(it);
   const extra=ty==="cum"?`<div><label>Critères observables <span class="hint">(un par encart)</span></label><div class="crits">${[0,1,2,3].map(k=>`<div class="crit"><span class="cl">${"ABCD"[k]}</span><input data-i="${ix}" data-cr="${k}" value="${esc((it.crit||"").split("\n")[k]||"")}" placeholder="${["Ex. : se place debout au niveau du filet","Ex. : annonce le score à voix haute","Ex. : siffle les fautes","Ex. : connaît le règlement (8/10 au quiz)"][k]}" aria-label="Critère ${"ABCD"[k]}, élément ${ix+1}"><input class="cp" type="number" min="0" step="0.25" data-i="${ix}" data-cp="${k}" value="${esc((it.cp||[])[k]??"")}" placeholder="pts" aria-label="Points du critère ${"ABCD"[k]}, élément ${ix+1}"><span class="cu">pt(s)</span></div>`).join("")}</div><p class="st" id="cps${ix}" style="margin-top:8px">${cpTxt(it)}</p></div>`
    :ty==="crx"?`<div class="grid g2"><div><label for="a1${ix}">Axe 1 · colonnes</label><input id="a1${ix}" data-i="${ix}" data-f="ax1" value="${esc(it.ax1)}" placeholder="Ex. : nombre de marqueurs différents"></div><div><label for="a2${ix}">Axe 2 · lignes</label><input id="a2${ix}" data-i="${ix}" data-f="ax2" value="${esc(it.ax2)}" placeholder="Ex. : volume de points marqués"></div></div>
-<div class="grid g2"><div><label>Niveaux de l'axe 1 <span class="hint">(du plus faible au plus fort, une colonne chacun)</span></label><div class="lv">${[0,1,2,3].map(k=>`<span class="ln">${k+1}</span><input data-i="${ix}" data-lv="l1" data-lk="${k}" value="${esc(it.l1[k])}" placeholder="${["Ex. : 1 marqueur","Ex. : 2 marqueurs","Ex. : 3 marqueurs","Ex. : 4 marqueurs"][k]}" aria-label="Axe 1, niveau ${k+1}">`).join("")}</div></div>
-<div><label>Niveaux de l'axe 2 <span class="hint">(du plus faible au plus fort, une ligne chacun)</span></label><div class="lv">${[0,1,2,3].map(k=>`<span class="ln">${k+1}</span><input data-i="${ix}" data-lv="l2" data-lk="${k}" value="${esc(it.l2[k])}" placeholder="${["Ex. : 0 à 4 points","Ex. : 5 à 9 points","Ex. : 10 à 14 points","Ex. : 15 points et +"][k]}" aria-label="Axe 2, niveau ${k+1}">`).join("")}</div></div></div>
+<div class="grid g2"><div><label>Niveaux de l'axe 1 <span class="hint">(du plus faible au plus fort, une colonne chacun ; 3 ou 4 niveaux, laissez le 4e vide si 3 suffisent)</span></label><div class="lv">${[0,1,2,3].map(k=>`<span class="ln">${k+1}</span><input data-i="${ix}" data-lv="l1" data-lk="${k}" value="${esc(it.l1[k])}" placeholder="${["Ex. : 1 marqueur","Ex. : 2 marqueurs","Ex. : 3 marqueurs","Facultatif · ex. : 4 marqueurs"][k]}" aria-label="Axe 1, niveau ${k+1}">`).join("")}</div></div>
+<div><label>Niveaux de l'axe 2 <span class="hint">(du plus faible au plus fort, une ligne chacun ; 3 ou 4 niveaux, laissez le 4e vide si 3 suffisent)</span></label><div class="lv">${[0,1,2,3].map(k=>`<span class="ln">${k+1}</span><input data-i="${ix}" data-lv="l2" data-lk="${k}" value="${esc(it.l2[k])}" placeholder="${["Ex. : 0 à 4 points","Ex. : 5 à 9 points","Ex. : 10 à 14 points","Facultatif · ex. : 15 points et +"][k]}" aria-label="Axe 2, niveau ${k+1}">`).join("")}</div></div></div>
 <div class="imp" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label for="wt${ix}" style="margin:0">Poids des axes</label><select id="wt${ix}" data-i="${ix}" data-f="wt" style="width:auto">${[["eq","Équilibré (50 / 50)"],["a1","Axe 1 prioritaire (60 / 40)"],["a2","Axe 2 prioritaire (40 / 60)"]].map(([v,t])=>`<option value="${v}"${v===it.wt?" selected":""}>${t}</option>`).join("")}</select><button class="ghost mini" data-recalc="${ix}">Recalculer la répartition</button></div>
 <div id="cx${ix}">${crxTable(it,ix)}</div>`
    :ty==="chif"?`<div><label for="ms${ix}">Mesure retenue</label><input id="ms${ix}" data-i="${ix}" data-f="mes" value="${esc(it.mes)}" placeholder="Ex. : écart moyen au temps annoncé sur 3 × 500 m (en s)"></div>
@@ -20751,8 +20753,8 @@ function parseDocx(xml){
      if(/^Colonnes : /.test(x))it.ax1=x.slice(11);if(/^Lignes : /.test(x))it.ax2=x.slice(9);if(/^Axe 1 : /.test(x))it.ax1=x.slice(8);if(/^Axe 2 : /.test(x))it.ax2=x.slice(8);if(/^Mesure : /.test(x))it.mes=x.slice(9)});
     it.crit=cr.join("\n").replace(/\n+$/,"");it.cp=cpp;
     const pm=(r[3][0]||"").match(/([\d,\.]+)/);if(pm)it.pts=pm[1].replace(",",".");
-    if(r.length===5){it.type="crx";const tr=trs5.shift();const nt=tr?tr.getElementsByTagNameNS(W,"tbl")[0]:null;if(nt){const nr=rowsOf(nt);it.l1=nr[0].slice(1,5).map(c=>c.slice(1).join(" "));const g=[[],[],[],[]],l2=[];
-      nr.slice(1,5).forEach((q,ri)=>{const lv=3-ri;l2[lv]=(q[0][0]||"").replace(/^N\d\s*·\s*/,"");g[lv]=[1,2,3,4].map(c=>(((q[c]||[])[0]||"").match(/([\d,\.]+)/)||["",""])[1])});it.l2=l2;it.grid=g;it.gridMan=true}
+    if(r.length===5){it.type="crx";const tr=trs5.shift();const nt=tr?tr.getElementsByTagNameNS(W,"tbl")[0]:null;if(nt){const nr=rowsOf(nt);it.l1=Z4(nr[0].slice(1,5).map(c=>c.slice(1).join(" ")));const g=[["","","",""],["","","",""],["","","",""],["","","",""]],l2=["","","",""];const n2=Math.min(4,nr.length-1);
+      nr.slice(1,5).forEach((q,ri)=>{const lv=n2-1-ri;l2[lv]=(q[0][0]||"").replace(/^N\d\s*·\s*/,"");g[lv]=[1,2,3,4].map(c=>(((q[c]||[])[0]||"").match(/([\d,\.]+)/)||["",""])[1])});it.l2=l2;it.grid=g;it.gridMan=true;it.gridN=[nLv(it,"l1"),nLv(it,"l2")]}
       const lg=(r[4]||[]).find(x=>/^Degré 1 :/.test(x));if(lg){const m=[...lg.matchAll(/([\d,\.]+)\s*à\s*([\d,\.]+)/g)].map(x=>[x[1].replace(",","."),x[2].replace(",",".")]);if(m.length===4){const prop=rng(it).map(a=>fmt(a[0])+"|"+fmt(a[1])).join();if(m.map(a=>fmt(+a[0])+"|"+fmt(+a[1])).join()!==prop){it.dr=m;it.drMan=true}}}
       o.items.push(it);continue}
     const dr=[];for(let k=0;k<4;k++){const c=r[4+k];const last=c[c.length-1]||"";const m=last.match(/^([\d,\.]+)\s*à\s*([\d,\.]+)\s*pts?$/);const m1=!m&&last.match(/^([\d,\.]+)\s*pts?$/);if(m1){(it._dv??=[])[k]=m1[1].replace(",",".")}
@@ -20770,9 +20772,9 @@ function parseDocx(xml){
    for(const r of rows.slice(1)){const nom=r[0][0];if(nom){cur={nom,pts:"",f:["","","",""],g:["","","",""],t:["","","",""]};eps.push(cur)}if(!cur)continue;
     const sx=/^Fil/.test(r[1][0]||"")?"f":/^Gar/.test(r[1][0]||"")?"g":"t";if(sx!=="t")fg=true;cur[sx]=[2,3,4,5].map(i=>(r[i]||[])[0]||"");const pm=((r[6]||[])[0]||"").match(/([\d,\.]+)/);if(pm)cur.pts=pm[1].replace(",",".")}
    it.ep=eps;it.fg=fg}
-  else if(/↓/.test(h[0])){const it=findIt("crx");if(!it)continue;it.type="crx";it.l1=h.slice(1,5);const g=[[],[],[],[]];const l2=[];
-   rows.slice(1,5).forEach((r,ri)=>{const lv=3-ri;l2[lv]=r[0][0]||"";g[lv]=[1,2,3,4].map(c=>(((r[c]||[])[0]||"").match(/([\d,\.]+)/)||["",""])[1])});
-   it.l2=l2;it.grid=g;it.gridMan=true}}
+  else if(/↓/.test(h[0])){const it=findIt("crx");if(!it)continue;it.type="crx";it.l1=Z4(h.slice(1,5));const g=[["","","",""],["","","",""],["","","",""],["","","",""]];const l2=["","","",""];const n2=Math.min(4,rows.length-1);
+   rows.slice(1,5).forEach((r,ri)=>{const lv=n2-1-ri;l2[lv]=r[0][0]||"";g[lv]=[1,2,3,4].map(c=>(((r[c]||[])[0]||"").match(/([\d,\.]+)/)||["",""])[1])});
+   it.l2=l2;it.grid=g;it.gridMan=true;it.gridN=[nLv(it,"l1"),nLv(it,"l2")]}}
  if(!o.lecons.length)o.lecons=blank().lecons;o.nbl=o.lecons.length;if(!o.items.length)throw new Error("aucun élément évalué trouvé");return o}
 document.getElementById("reloadIn").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const st=$("reloadSt");const say=t=>{st.textContent=t;msg(t)};
  try{
@@ -20898,14 +20900,14 @@ async function buildDocx(mode){
     rws.push(new TableRow({cantSplit:true,children:ch}))})});
   rws.push(new TableRow({children:[cl([P("Points",{bold:true,size:15,color:NAVY,after:0})],{w:cc[0]+cc[1],cs:2,fill:LIGHT}),...R4.map((r,k)=>cl([P(r,{bold:true,size:15,color:DC[k][1],align:AlignmentType.CENTER,after:0})],{w:cc[2+k],fill:DC[k][0]}))]}));
   return new Table({width:{size:TW,type:WidthType.DXA},columnWidths:cc,rows:rws})};
- const crxDocx=(it,TW)=>{const g=(it.grid&&it.gridMan)?it.grid:crxCompute(it);const c0=Math.round(TW*0.27),cw=Math.floor((TW-c0)/4),cc=[c0,cw,cw,cw,TW-c0-cw*3];
+ const crxDocx=(it,TW)=>{const n1=nLv(it,"l1"),n2=nLv(it,"l2");const g=(it.grid&&it.gridMan)?it.grid:crxCompute(it);const c0=Math.round(TW*0.27),cw=Math.floor((TW-c0)/n1),cc=[c0,...Array(n1-1).fill(cw),TW-c0-cw*(n1-1)];
   const gap={style:BorderStyle.SINGLE,size:24,color:"FFFFFF"};const gB={top:gap,bottom:gap,left:gap,right:gap};
-  const l1=it.l1.map((x,k)=>x||"Niveau "+(k+1)),l2=it.l2.map((x,k)=>x||"Niveau "+(k+1));
+  const l1=it.l1.slice(0,n1).map((x,k)=>x||"Niveau "+(k+1)),l2=it.l2.slice(0,n2).map((x,k)=>x||"Niveau "+(k+1));
   const cl=(ch,o)=>new TableCell({width:{size:o.w,type:WidthType.DXA},shading:o.fill?{type:ShadingType.CLEAR,color:"auto",fill:o.fill}:undefined,borders:gB,margins:{top:30,bottom:30,left:60,right:60},verticalAlign:VerticalAlign.CENTER,children:ch});
   const rws=[new TableRow({children:[cl([P((it.ax2||"Axe 2")+" ↓",{size:13,color:SOFT,after:0}),P((it.ax1||"Axe 1")+" →",{size:13,color:SOFT,after:0})],{w:cc[0]}),
    ...l1.map((x,k)=>cl([P(String(k+1),{bold:true,size:20,color:"FFFFFF",align:AlignmentType.CENTER,after:0}),P(x,{size:13,color:"E6EAF7",align:AlignmentType.CENTER,after:0})],{w:cc[1+k],fill:NAVY}))]})];
-  for(const r of [3,2,1,0])rws.push(new TableRow({height:{value:360,rule:HeightRule.ATLEAST},children:[cl([P([R("N"+(r+1),{bold:true,size:15,color:DC[r][1]}),R(" · "+l2[r],{size:14,color:INK})],{after:0})],{w:cc[0],fill:DC[r][0]}),
-   ...[0,1,2,3].map(c=>{const d=crxDeg(it,g[r][c]);return cl([P(String(g[r][c]),{bold:true,size:20,color:INK,align:AlignmentType.CENTER,after:0})],{w:cc[1+c],fill:d<0?"FFFFFF":DC[d][0]})})]}));
+  for(const r of [3,2,1,0].filter(r=>r<n2))rws.push(new TableRow({height:{value:360,rule:HeightRule.ATLEAST},children:[cl([P([R("N"+(r+1),{bold:true,size:15,color:DC[crxDC(r,n2)][1]}),R(" · "+l2[r],{size:14,color:INK})],{after:0})],{w:cc[0],fill:DC[crxDC(r,n2)][0]}),
+   ...[0,1,2,3].filter(c=>c<n1).map(c=>{const d=crxDeg(it,g[r][c]);return cl([P(String(g[r][c]),{bold:true,size:20,color:INK,align:AlignmentType.CENTER,after:0})],{w:cc[1+c],fill:d<0?"FFFFFF":DC[d][0]})})]}));
   return new Table({width:{size:TW,type:WidthType.DXA},columnWidths:cc,layout:TableLayoutType.FIXED,rows:rws})};
  const c2=[2500,1500,3000,850];const dW=Math.floor((W-c2.reduce((a,b)=>a+b))/4);const cols2=[...c2,dW,dW,dW,W-c2.reduce((a,b)=>a+b)-dW*3];
  const h2=(t,w)=>cell([P(t,{bold:true,color:"FFFFFF",size:17,after:0})],{w,fill:NAVY,borders:noB,va:VerticalAlign.CENTER});
@@ -20983,7 +20985,7 @@ async function buildDocx(mode){
       grid(cols,[hc("Élève",NW,{left:true}),hc("Essai 1",cw),hc("Essai 2",cw),hc("Essai 3",cw),hc("Meilleure",cw),hc("Points",cols[5])],i=>[ec(NW,nm(i),{left:true}),ec(cw,""),ec(cw,""),ec(cw,""),ec(cw,"",{bold:true}),ec(cols[5],"",{fill:"FBF8F1"})])])}}
    else if(it.type==="crx"){const mw=Math.floor((W-NW-1500-1500-1300)/8);const cols=[NW,...Array(8).fill(mw),1500,1500,W-NW-mw*8-3000];
     sec([...intro(it,["Relevez à chaque match "+(it.ax2||"l'axe 2")+" et "+(it.ax1||"l'axe 1")+", faites la moyenne, repérez le niveau atteint sur chaque axe, puis lisez la note dans le tableau croisé de la grille."]),
-     grid(cols,[hc("Élève",NW,{left:true}),hc((it.ax2||"Axe 2"),mw*4,{sub:"M1 · M2 · M3 · moyenne",span:4}),hc((it.ax1||"Axe 1"),mw*4,{sub:"M1 · M2 · M3 · moyenne",span:4}),hc("Niveau axe 2",1500,{sub:"N1 à N4"}),hc("Niveau axe 1",1500,{sub:"1 à 4"}),hc("Note",cols[11])].map((c,k)=>c),
+     grid(cols,[hc("Élève",NW,{left:true}),hc((it.ax2||"Axe 2"),mw*4,{sub:"M1 · M2 · M3 · moyenne",span:4}),hc((it.ax1||"Axe 1"),mw*4,{sub:"M1 · M2 · M3 · moyenne",span:4}),hc("Niveau axe 2",1500,{sub:"N1 à N"+nLv(it,"l2")}),hc("Niveau axe 1",1500,{sub:"1 à "+nLv(it,"l1")}),hc("Note",cols[11])].map((c,k)=>c),
       i=>[ec(NW,nm(i),{left:true}),...Array(8).fill(0).map((_,k)=>ec(mw,"",{fill:k%4===3?LIGHT:undefined})),ec(1500,""),ec(1500,""),ec(cols[11],"",{fill:"FBF8F1"})]),
      ...(num(it.pts)?[new Paragraph({keepNext:true,pageBreakBefore:N>16,spacing:{before:160,after:60},children:[R("Tableau de conversion · "+(it.elem||""),{bold:true,size:19,color:NAVY})]}),crxDocx(it,9000)]:[])])}
   });
@@ -21011,23 +21013,23 @@ function xNums(t){t=String(t||"").replace(/[’′]/g,"'").replace(/[”″]/g,'
   else out.push(a)}
  return{n:out,min}}
 // à partir des 4 textes d'un barème (degré 1 -> 4), seuils et bornes pour le calcul ; null si non exploitable
-function xScale(cells){const P=cells.map(xNums);if(P.some(p=>!p.n.length))return null;const min=P.some(p=>p.min);
+function xScale(cells){const K=cells.length;const P=cells.map(xNums);if(P.some(p=>!p.n.length))return null;const min=P.some(p=>p.min);
  const rep=P.map(p=>p.n.reduce((a,b)=>a+b,0)/p.n.length);let up;
- if(rep[3]>rep[0])up=true;else if(rep[3]<rep[0])up=false;else return null;
+ if(rep[K-1]>rep[0])up=true;else if(rep[K-1]<rep[0])up=false;else return null;
  const sg=up?1:-1;const S=P.map(p=>p.n.map(v=>v*sg));const R=rep.map(v=>v*sg);
- for(let k=1;k<4;k++)if(!(R[k]>R[k-1]))return null;
+ for(let k=1;k<K;k++)if(!(R[k]>R[k-1]))return null;
  const lo=[],hi=[];
  S.forEach((n,k)=>{const a=Math.min(...n),b=Math.max(...n);if(n.length>1){lo[k]=a;hi[k]=b}else if(k===0){lo[k]=null;hi[k]=a}else{lo[k]=a;hi[k]=null}});
- for(let k=0;k<3;k++)if(hi[k]===null&&lo[k+1]!==null)hi[k]=lo[k+1];
+ for(let k=0;k<K-1;k++)if(hi[k]===null&&lo[k+1]!==null)hi[k]=lo[k+1];
  const w=k=>(lo[k]!==null&&hi[k]!==null&&hi[k]>lo[k])?hi[k]-lo[k]:null;
  if(lo[0]===null){const ww=w(1)||((lo[2]??0)-(lo[1]??0))||1;lo[0]=hi[0]-ww}
- if(hi[3]===null){const ww=w(2)||((lo[3]??0)-(lo[2]??0))||1;hi[3]=lo[3]+ww}
- for(let k=0;k<4;k++)if(lo[k]===null||hi[k]===null||!(hi[k]>lo[k]))return null;
- const t=[1,2,3].map(k=>lo[k]);for(let k=1;k<3;k++)if(!(t[k]>t[k-1]))return null;
+ if(hi[K-1]===null){const ww=w(K-2)||((lo[K-1]??0)-(lo[K-2]??0))||1;hi[K-1]=lo[K-1]+ww}
+ for(let k=0;k<K;k++)if(lo[k]===null||hi[k]===null||!(hi[k]>lo[k]))return null;
+ const t=[];for(let k=1;k<K;k++)t.push(lo[k]);for(let k=1;k<t.length;k++)if(!(t[k]>t[k-1]))return null;
  return{sg,t,lo,hi,min}}
 const xN=v=>{const s=(Math.round(v*10000)/10000).toString();return s};
 // formule degré (1..4) à partir d'une perf en cellule ref
-const xDegF=(sc,ref)=>{const v=sc.sg<0?`(-${ref})`:ref;return `1+(${v}>=${xN(sc.t[0])})+(${v}>=${xN(sc.t[1])})+(${v}>=${xN(sc.t[2])})`};
+const xDegF=(sc,ref)=>{const v=sc.sg<0?`(-${ref})`:ref;return "1+"+sc.t.map(t=>`(${v}>=${xN(t)})`).join("+")};
 // formule points : position dans le degré, entre pts[k][0] et pts[k][1]
 const xPtsF=(sc,ref,dref,pts)=>{const v=sc.sg<0?`(-${ref})`:ref;const f=k=>{const[a,b]=pts[k];if(a===b)return xN(a);return `${xN(a)}+${xN(b-a)}*MAX(0,MIN(1,(${v}-(${xN(sc.lo[k])}))/${xN(sc.hi[k]-sc.lo[k])}))`};return `CHOOSE(${dref},${f(0)},${f(1)},${f(2)},${f(3)})`};
 const quart=p=>[0,1,2,3].map(k=>[p*k/4,p*(k+1)/4]);
@@ -21143,22 +21145,22 @@ async function buildXlsx(){
    side.unshift(["Barème","Degré 1","Degré 2","Degré 3","Degré 4"]);
   }
   else if(it.type==="crx"){
-   const g=(it.gridMan&&it.grid)?it.grid:crxCompute(it);const sc1=xScale(Z4(it.l1).map((v,k,a)=>v)),sc2=xScale(Z4(it.l2));
-   const ax=[[it.ax1||"Axe 1 (colonnes)",sc1,Z4(it.l1)],[it.ax2||"Axe 2 (lignes)",sc2,Z4(it.l2)]];const lvC=[];
-   ax.forEach(([nmA,sc,lv],a)=>{
+   const g=(it.gridMan&&it.grid)?it.grid:crxCompute(it);const n1=nLv(it,"l1"),n2=nLv(it,"l2");const sc1=xScale(Z4(it.l1).slice(0,n1)),sc2=xScale(Z4(it.l2).slice(0,n2));
+   const ax=[[it.ax1||"Axe 1 (colonnes)",sc1,Z4(it.l1),n1],[it.ax2||"Axe 2 (lignes)",sc2,Z4(it.l2),n2]];const lvC=[];
+   ax.forEach(([nmA,sc,lv,nn],a)=>{
     if(sc){const c0=col;for(let m=0;m<3;m++){hcell(ws.getCell(5,col+m),`${nmA} · match ${m+1}`,"FFDDE3F3");ws.getColumn(col+m).width=12}
      hcell(ws.getCell(5,col+3),"Moyenne");ws.getColumn(col+3).width=10;hcell(ws.getCell(5,col+4),"Niveau");ws.getColumn(col+4).width=8;
      for(let i=0;i<N;i++){const r=R0+i;for(let m=0;m<3;m++)inp(ws.getCell(r,col+m));const rg=`${colL(c0-1)}${r}:${colL(c0+1)}${r}`;
       const mo=ws.getCell(r,col+3);mo.value={formula:`IF(COUNT(${rg})=0,"",AVERAGE(${rg}))`};calc(mo);
       const lv2=ws.getCell(r,col+4);lv2.value={formula:`IF(${colL(col+2)}${r}="","",${xDegF(sc,colL(col+2)+r)})`};calc(lv2,true);lv2.numFmt="0"}
      lvC.push(colL(col+3));col+=5}
-    else{hcell(ws.getCell(5,col),`${nmA} · niveau (1 à 4)`);ws.getColumn(col).width=18;for(let i=0;i<N;i++){const c=ws.getCell(R0+i,col);inp(c);list(c,["1","2","3","4"])}lvC.push(colL(col-1));col+=1}});
+    else{hcell(ws.getCell(5,col),`${nmA} · niveau (1 à ${nn})`);ws.getColumn(col).width=18;for(let i=0;i<N;i++){const c=ws.getCell(R0+i,col);inp(c);list(c,["1","2","3","4"].slice(0,nn))}lvC.push(colL(col-1));col+=1}});
    const nc=col;hcell(ws.getCell(5,nc),"Note / "+fmt(P));ws.getColumn(nc).width=12;
    const G=g.map(r=>r.map(v=>num(v)??0));
    for(let i=0;i<N;i++){const r=R0+i;const a1=lvC[0]+r,a2=lvC[1]+r;const n=ws.getCell(r,nc);
-    n.value={formula:`IF(OR(${a1}="",${a2}=""),"",CHOOSE(${a2},${G.map(row=>`CHOOSE(${a1},${row.map(xN).join(",")})`).join(",")}))`};calc(n,true)}
+    n.value={formula:`IF(OR(${a1}="",${a2}=""),"",CHOOSE(${a2},${G.slice(0,n2).map(row=>`CHOOSE(${a1},${row.slice(0,n1).map(xN).join(",")})`).join(",")}))`};calc(n,true)}
    noteRef.push({s:nmS,c:colL(nc-1),ix});col=nc+1;
-   side=[["Tableau croisé",...Z4(it.l1).map((v,k)=>`${k+1} · ${v}`)],...[0,1,2,3].map(rr=>[`${rr+1} · ${Z4(it.l2)[rr]}`,...g[rr].map(String)])];
+   side=[["Tableau croisé",...Z4(it.l1).slice(0,n1).map((v,k)=>`${k+1} · ${v}`)],...[0,1,2,3].slice(0,n2).map(rr=>[`${rr+1} · ${Z4(it.l2)[rr]}`,...g[rr].slice(0,n1).map(String)])];
    side.unshift([`Colonnes : ${it.ax1||"axe 1"} · Lignes : ${it.ax2||"axe 2"}`]);
   }
   ws.getRow(5).height=Math.max(ws.getRow(5).height||0,40);ws.views=[{state:"frozen",xSplit:1,ySplit:5}];
@@ -21202,7 +21204,7 @@ window.__buildXlsx=buildXlsx;
 window.__buildDocx=buildDocx;
 window.__setState=o=>applyState(o);
 window.__start=start;
-document.querySelectorAll("#chooser .ch").forEach(b=>b.addEventListener("click",()=>start(b.dataset.mode)));
+document.querySelectorAll("#chooser .chc").forEach(b=>b.addEventListener("click",()=>start(b.dataset.mode)));
 $("swMode").addEventListener("click",()=>{save();$("heroT").textContent="Référentiel d'évaluation EPS";document.body.classList.add("choosing");window.scrollTo(0,0)});
 setMode("college");loadMode();
 dl();
