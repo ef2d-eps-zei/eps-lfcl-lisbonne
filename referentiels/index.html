@@ -177,6 +177,21 @@ main{max-width:1240px;margin:auto;padding:22px 20px 120px;display:flex;flex-dire
 </div>
 </section>
 
+<style>
+.fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 16px}
+.fl div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#FCFDFF}
+.fl b{display:block;color:var(--navy);font-size:15px}.fl span{font-size:13px;color:var(--soft)}
+</style>
+<section class="sec">
+<h2><b>4</b> Fiches de relevé pour l'enseignant</h2>
+<p class="hint">Une fois la grille terminée, l'outil prépare les fiches qui servent à relever les résultats pendant l'évaluation : une fiche par élément évalué, adaptée à son type, puis une fiche de synthèse des notes.</p>
+<div class="fl" id="fl"></div>
+<div class="grid g2">
+<div><label for="eleves">Liste des élèves <span class="hint">(facultatif, un nom par ligne, copié depuis Pronote par exemple)</span></label><textarea id="eleves" data-k="eleves" rows="5" placeholder="Laissez vide pour des fiches avec des lignes à compléter à la main"></textarea></div>
+<div><label for="nbEl">Nombre de lignes si la liste est vide</label><input id="nbEl" type="number" min="5" max="40" data-k="nbEl"><p class="hint" style="margin:8px 0 0">Les fiches sont en A4 paysage, à imprimer ou à remplir sur ordinateur.</p>
+<button class="go" id="ficheB" style="margin-top:12px;background:var(--ochre);color:var(--ink)">Télécharger les fiches de relevé (.docx)</button></div>
+</div>
+</section>
 </main>
 
 <style>
@@ -20369,7 +20384,7 @@ const KEY="lfcl-eval-eps-v1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toString().replace(".",",");
 const newItem=(bloc,pts)=>({bloc,afc:"",cg:BLOC_CG[bloc],dom:DOMS[BLOC_CG[bloc]],elem:"",pts:pts??"",type:"",crit:"",ax1:"",ax2:"",mes:"",ep:[],fg:true,cp:["","","",""],l1:["","","",""],l2:["","","",""],wt:"eq",grid:null,gridMan:false,dr:null,drMan:false,drMode:"range",dv:null,dvMan:false,d:["","","",""]});
-const blank=()=>({ca:"CA4",apsa:"",niveau:"5e",nbl:9,auteur:"",but:"",situation:"",regles:"",orga:"",roles:"",indic:"",adapt:"",schema:null,lecons:Array.from({length:9},()=>({t:"",q:"",p:"",c:"",n:""})),items:[newItem("Motricité",12),newItem("Méthodes et outils",4),newItem("Rôles sociaux et règles",4)]});
+const blank=()=>({eleves:"",nbEl:30,ca:"CA4",apsa:"",niveau:"5e",nbl:9,auteur:"",but:"",situation:"",regles:"",orga:"",roles:"",indic:"",adapt:"",schema:null,lecons:Array.from({length:9},()=>({t:"",q:"",p:"",c:"",n:""})),items:[newItem("Motricité",12),newItem("Méthodes et outils",4),newItem("Rôles sociaux et règles",4)]});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.items)S=blank();
@@ -20480,13 +20495,14 @@ ${(it.fg?[["f","Filles"],["g","Garçons"]]:[["t","Tous"]]).map(([sx,lb])=>`<span
 ${extra}
 ${ty&&ty!=="crx"?`<div class="degs">${DEG.map((g,k)=>`<div class="deg" style="background:${g[2]}"><span class="t" style="color:${g[3]}">${g[0]} <span class="s">· ${g[1]}</span></span><textarea data-i="${ix}" data-d="${k}" rows="4" aria-label="${g[0]}, élément ${ix+1}" placeholder="${esc(tdef.ph?tdef.ph[k]:"")}">${esc(it.d[k])}</textarea></div>`).join("")}</div>${drEditor(it,ix)}`:ty==="crx"?"":`<p class="hint" style="margin:0">Choisissez un type d'évaluation pour décrire les 4 degrés.</p>`}
 </article>`}).join("");
- total();
+ total();if($("fl"))ficheList();
 }
 function total(){
  const t=S.items.reduce((a,i)=>a+(+i.pts||0),0);
  const el=$("tot"); el.innerHTML=`Total : <span>${fmt(t)} / 20</span>`; el.classList.toggle("bad",t!==20);
 }
-function all(){renderHead();renderPrinc();renderTL();renderItems();save()}
+function ficheList(){const F=S.items.map((it,ix)=>{const ty=it.type;const d=ty==="cum"?"cases à cocher par critère (A à D)":ty==="chif"?(hasEp(it)?"performance et points par épreuve":"essais, meilleure performance, points"):ty==="crx"?"relevés par match sur les deux axes, puis case du tableau":ty==="ech"?"degré atteint (1 à 4) et points":"type d'évaluation à choisir";return`<div><b>${esc(it.elem||"Élément "+(ix+1))}${it.pts?" · "+esc(fmt(num(it.pts)))+" pts":""}</b><span>${d}</span></div>`});F.push(`<div><b>Synthèse des notes</b><span>une colonne par élément, total sur 20</span></div>`);$("fl").innerHTML=F.join("")}
+function all(){renderHead();renderPrinc();renderTL();renderItems();ficheList();$("eleves").value=S.eleves||"";$("nbEl").value=S.nbEl||30;save()}
 
 document.addEventListener("input",e=>{
  const t=e.target;
@@ -20672,6 +20688,11 @@ async function offer(name,data){
  catch(e){msg(e&&e.code==="declined"?"Téléchargement annulé.":"Le téléchargement n'a pas pu se faire ("+(e&&e.code||"erreur")+").")}
 }
 $("saveB").addEventListener("click",()=>offer(fname("json"),JSON.stringify(S)));
+$("ficheB").addEventListener("click",async()=>{
+ if(!window.docx){msg("La bibliothèque Word n'est pas encore chargée, réessayez dans un instant.");return}
+ msg("Préparation des fiches de relevé…");
+ try{const blob=await buildDocx("fiches");await offer(fname("docx").replace("Referentiel_","Fiches_releve_"),blob)}catch(e){msg("Erreur pendant la création des fiches : "+e.message)}
+});
 $("docB").addEventListener("click",async()=>{
  if(!window.docx){msg("La bibliothèque Word n'est pas encore chargée, réessayez dans un instant.");return}
  msg("Préparation de la grille…");
@@ -20679,7 +20700,7 @@ $("docB").addEventListener("click",async()=>{
 });
 
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function buildDocx(){
+async function buildDocx(mode){
  const D=window.docx;
  const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ShadingType,AlignmentType,ImageRun,BorderStyle,VerticalAlign,Footer,HeightRule,TableLayoutType,PageOrientation}=D;
  const NAVY="2F3364",BLUE="3A5BA8",OCHRE="C9892B",LIGHT="EEF2FB",LINE="C9D3F0",INK="1E2240",SOFT="4A5078",HINT="8A90B0";
@@ -20783,6 +20804,46 @@ async function buildDocx(){
  const dataP=()=>new Paragraph({spacing:{before:0,after:0},children:[new TextRun({text:"LFCL-DATA:"+toB64(JSON.stringify(S))+":FIN",vanish:true,size:2,color:"FFFFFF"})]});
  const footer=new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[R("Équipe EPS · LFCL Lisbonne · grille générée avec l’outil de référentiels d’évaluation",{size:14,color:SOFT})]})]});
  const page={size:{width:11906,height:16838,orientation:PageOrientation.LANDSCAPE},margin:{top:420,bottom:380,left:M,right:M,footer:180}};
+ if(mode==="fiches"){
+  const names=(S.eleves||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const N=names.length||Math.max(5,Math.min(40,+S.nbEl||30));
+  const nm=i=>names[i]||"";
+  const hc=(t,w,o={})=>cell([P(t,{bold:true,color:o.color||"FFFFFF",size:o.size||15,after:0,align:o.left?undefined:AlignmentType.CENTER}),...(o.sub?[P(o.sub,{size:12,color:o.subc||"E6EAF7",after:0,align:AlignmentType.CENTER})]:[])],{w,fill:o.fill||NAVY,borders:{top:thin,bottom:thin,left:thin,right:thin},va:VerticalAlign.CENTER,mt:40,mb:40,span:o.span});
+  const ec=(w,t,o={})=>cell([P(t||"",{size:o.size||(N>20?14:16),after:0,align:o.left?undefined:AlignmentType.CENTER,color:o.color||INK,bold:o.bold})],{w,fill:o.fill,va:VerticalAlign.CENTER,mt:N>20?0:20,mb:N>20?0:20});
+  const grid=(cols,head,rowFn,head2)=>{const rws=[TR(head,0,{header:true})];if(head2)rws.push(TR(head2,0,{header:true}));for(let i=0;i<N;i++)rws.push(TR(rowFn(i),N>20?232:380));return T(cols,rws)};
+  const NW=3400;const box="☐";const sections=[];
+  const intro=(it,txt)=>[P([R((it.elem||"Élément")+(it.pts?" · "+fmt(num(it.pts))+" pts":""),{font:"Josefin Sans",bold:true,size:26,color:NAVY}),R("   "+(TYPES[it.type]?TYPES[it.type].t:""),{size:17,it:true,color:"8A5A12"})],{after:40}),...(it.afc&&N<=20?[P([R("AFC : ",{size:15,color:SOFT}),R(it.afc,{size:15,it:true,color:SOFT})],{after:40})]:[]),...txt.map(t=>P(t,{size:15,color:SOFT,after:30})),P("",{after:N>20?20:60})];
+  const sec=ch=>sections.push({properties:{page},footers:{default:footer},children:[header("Fiche de relevé"),stripP(),...ch]});
+  const deg=k=>DEG[k][0].replace("Degré ","D");
+  S.items.forEach((it,ix)=>{const R4=itemRanges(it);
+   if(it.type==="cum"){const cr=(it.crit||"").split("\n");const cw=Math.floor((W-NW-1300-1300)/4),cols=[NW,cw,cw,cw,W-NW-1300-1300-cw*3,1300,1300];
+    sec([...intro(it,["Cochez chaque critère validé. "+(cpOn(it)?"Note = somme des points des critères validés.":"Points selon le nombre de critères validés : "+R4.map((r,k)=>(k===0?"0-1":k+1)+" → "+r).join(" · ")+".")]),
+     grid(cols,[hc("Élève",NW,{left:true}),...[0,1,2,3].map(k=>hc("ABCD"[k],cols[1+k],{sub:(cr[k]||"Critère "+"ABCD"[k]).slice(0,45)+(cpOn(it)&&num((it.cp||[])[k])!==null?" · "+fmt(num(it.cp[k]))+" pt":"")})),hc("Validés",1300),hc("Points",1300)],
+      i=>[ec(NW,nm(i),{left:true}),...[0,1,2,3].map(k=>ec(cols[1+k],box,{size:22,color:SOFT})),ec(1300,"/ 4",{color:HINT}),ec(1300,"",{fill:"FBF8F1"})])])}
+   else if(it.type==="ech"||!it.type){const cw=Math.floor((W-NW-1300-2600)/4),cols=[NW,cw,cw,cw,W-NW-1300-2600-cw*3,1300,2600];
+    sec([...intro(it,["Entourez le degré atteint, puis reportez les points dans la fourchette du degré."]),
+     grid(cols,[hc("Élève",NW,{left:true}),...DEG.map((g,k)=>hc(g[0],cols[1+k],{fill:DC[k][0],color:DC[k][1],sub:((it.d[k]||g[1]).split("\n")[0]).slice(0,70)+" · "+R4[k],subc:DC[k][1]})),hc("Points",1300),hc("Remarque",2600)],
+      i=>[ec(NW,nm(i),{left:true}),...[0,1,2,3].map(k=>ec(cols[1+k],String(k+1),{color:DC[k][1],bold:true})),ec(1300,"",{fill:"FBF8F1"}),ec(2600,"")])])}
+   else if(it.type==="chif"){
+    if(hasEp(it)){const eps=it.ep.filter(e=>String(e.nom).trim());const ew=Math.floor((W-NW-900-1300)/(eps.length*2||2));const cols=[NW,900,...eps.flatMap(()=>[ew,ew]),W-NW-900-ew*eps.length*2];
+     sec([...intro(it,[(it.mes?it.mes+". ":"")+"Notez la performance de chaque épreuve passée, puis les points d'après le barème"+(it.fg?" filles / garçons":"")+". Laissez vides les épreuves non choisies."]),
+      grid(cols,[hc("Élève",NW,{left:true}),hc("F / G",900),...eps.flatMap((e,k)=>[hc(e.nom,ew,{sub:"performance"}),hc("Pts",ew,{sub:e.pts?"/ "+fmt(num(e.pts)):""})]),hc("Total",cols[cols.length-1],{sub:it.pts?"/ "+fmt(num(it.pts)):""})],
+       i=>[ec(NW,nm(i),{left:true}),ec(900,""),...eps.flatMap(()=>[ec(ew,""),ec(ew,"",{fill:"FBF8F1"})]),ec(cols[cols.length-1],"",{fill:"FBF8F1"})])])}
+    else{const cw=Math.floor((W-NW-1300)/5);const cols=[NW,cw,cw,cw,cw,W-NW-cw*4];
+     sec([...intro(it,[(it.mes?it.mes+". ":"")+"Notez chaque essai, retenez la meilleure performance et placez-la dans le barème : "+DEG.map((g,k)=>g[0]+" "+(it.d[k]||"…")+" ("+R4[k]+")").join(" · ")]),
+      grid(cols,[hc("Élève",NW,{left:true}),hc("Essai 1",cw),hc("Essai 2",cw),hc("Essai 3",cw),hc("Meilleure",cw),hc("Points",cols[5])],i=>[ec(NW,nm(i),{left:true}),ec(cw,""),ec(cw,""),ec(cw,""),ec(cw,"",{bold:true}),ec(cols[5],"",{fill:"FBF8F1"})])])}}
+   else if(it.type==="crx"){const mw=Math.floor((W-NW-1500-1500-1300)/8);const cols=[NW,...Array(8).fill(mw),1500,1500,W-NW-mw*8-3000];
+    sec([...intro(it,["Relevez à chaque match "+(it.ax2||"l'axe 2")+" et "+(it.ax1||"l'axe 1")+", faites la moyenne, repérez le niveau atteint sur chaque axe, puis lisez la note dans le tableau croisé de la grille."]),
+     grid(cols,[hc("Élève",NW,{left:true}),hc((it.ax2||"Axe 2"),mw*4,{sub:"M1 · M2 · M3 · moyenne",span:4}),hc((it.ax1||"Axe 1"),mw*4,{sub:"M1 · M2 · M3 · moyenne",span:4}),hc("Niveau axe 2",1500,{sub:"N1 à N4"}),hc("Niveau axe 1",1500,{sub:"1 à 4"}),hc("Note",cols[11])].map((c,k)=>c),
+      i=>[ec(NW,nm(i),{left:true}),...Array(8).fill(0).map((_,k)=>ec(mw,"",{fill:k%4===3?LIGHT:undefined})),ec(1500,""),ec(1500,""),ec(cols[11],"",{fill:"FBF8F1"})]),
+     ...(num(it.pts)?[new Paragraph({keepNext:true,pageBreakBefore:N>16,spacing:{before:160,after:60},children:[R("Tableau de conversion · "+(it.elem||""),{bold:true,size:19,color:NAVY})]}),crxDocx(it,9000)]:[])])}
+  });
+  // fix crx header spans: rebuild header cells with columnSpan
+  const sw=Math.floor((W-NW-1300)/Math.max(1,S.items.length));const scols=[NW,...S.items.map(()=>sw),W-NW-sw*S.items.length];
+  sec([P([R("Synthèse des notes",{font:"Josefin Sans",bold:true,size:26,color:NAVY})],{after:80}),
+   grid(scols,[hc("Élève",NW,{left:true}),...S.items.map((it,k)=>hc((it.elem||"Élément "+(k+1)).slice(0,40),sw,{sub:it.pts?"/ "+fmt(num(it.pts)):""})),hc("Total",scols[scols.length-1],{sub:"/ 20"})],
+    i=>[ec(NW,nm(i),{left:true}),...S.items.map(()=>ec(sw,"")),ec(scols[scols.length-1],"",{fill:"FBF8F1",bold:true})])]);
+  return Packer.toBlob(new Document({creator:"Équipe EPS LFCL",title:"Fiches de relevé "+(S.apsa||""),styles:{default:{document:{run:{font:"Inter",size:19,color:INK}}}},sections}));
+ }
  const doc=new Document({creator:"Équipe EPS LFCL",title:"Référentiel d’évaluation EPS "+(S.apsa||""),styles:{default:{document:{run:{font:"Inter",size:19,color:INK}}}},
   sections:[{properties:{page},footers:{default:footer},children:[header("Page 1 · principes de l’épreuve"),stripP(),H("1","Principes de l’épreuve","situation d’évaluation, schéma, organisation"),top1,H("2","Temporalité de l’évaluation sur la séquence","une colonne par leçon"),temp,legend]},
    {properties:{page},footers:{default:footer},children:[header("Page 2 · points et compétences"),stripP(),H("3","Répartition des points et compétences","AFC, domaines du socle, compétences travaillées, 4 degrés d’acquisition"),grid,...(bars.length?[]:[dataP()])]},
