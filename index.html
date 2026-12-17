@@ -484,7 +484,7 @@ table.prog td{min-width:150px}
     <div class="nav-label">Navigation</div>
     <nav class="nav" id="nav">
       <a href="#accueil" data-p="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
-      <a href="#programmes" data-p="programmes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Programmes</a>
+      <a href="#programmes" data-p="programmes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Programmes et programmation d'activités</a>
       <a href="#bac" data-p="bac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Le baccalauréat en EPS</a>
       <a href="#inaptitudes" data-p="inaptitudes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v6M9 11h6"/></svg>Inaptitudes</a>
       <a href="#as" data-p="as"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Association sportive</a>
@@ -543,7 +543,7 @@ table.prog td{min-width:150px}
       <div class="banner azulejo-bg">
         <img class="emblem" data-img="emblem" alt="">
         <div class="eyebrow"><span class="tram-line"></span>Programmes officiels en vigueur</div>
-        <h1>Les programmes d'EPS</h1>
+        <h1>Programmes et programmation d'activités</h1>
         <p>Former un citoyen cultivé, lucide, autonome, physiquement et socialement éduqué. Choisissez un champ d'apprentissage pour afficher ses attendus.</p>
       </div>
       <div class="grid g3" style="margin-top:26px" id="cycles"></div>
@@ -955,7 +955,7 @@ const jour = JOURS[new Date().getDay()];
 
 // Tuiles
 const tiles=[
-  ["programmes","Les programmes","Attendus de fin de cycle et de fin de lycée, champs d'apprentissage, domaines du socle.","Découvrir","var(--azul)","var(--azul-50)",'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>'],
+  ["programmes","Programmes et programmation d'activités","Attendus de fin de cycle et de fin de lycée, champs d'apprentissage, domaines du socle.","Découvrir","var(--azul)","var(--azul-50)",'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>'],
   ["bac","Le baccalauréat en EPS","Principes du CCF, menus de Terminale et dates des épreuves.","Consulter","var(--ca3)","var(--ca3-50)",'<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'],
   ["inaptitudes","Les inaptitudes","Ponctuelles, partielles ou totales : démarches et modèle de certificat.","S'informer","var(--coral)","var(--coral-50)",'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v6M9 11h6"/>'],
   ["as","Association sportive","Le programme de la semaine, le calendrier des sorties et la ligue Europe Ibérique.","Rejoindre l'AS","var(--ca2)","var(--ca2-50)",'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>'],
@@ -1066,6 +1066,7 @@ window.addEventListener('hashchange', route); route();
    Pour ajouter ou corriger une traduction : modifier I18N_PT (texte français exact → texte portugais).
    ===================================================================== */
 const I18N_PT = {
+"Programmes et programmation d'activités": "Programas e programação de atividades",
 "Le baccalauréat en EPS": "O baccalauréat em EPS",
 "En Terminale, l'EPS est évaluée en contrôle en cours de formation (CCF), sur trois épreuves.": "No Terminale, a EPS é avaliada em avaliação contínua (CCF), em três provas.",
 "Les principes de l'évaluation": "Os princípios da avaliação",
