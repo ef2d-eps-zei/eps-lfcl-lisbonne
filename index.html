@@ -249,6 +249,23 @@ table.prog td:first-child{font-family:var(--display);font-weight:700;font-size:1
 .info-card h3 .e{width:42px;height:42px;border-radius:12px;background:var(--azul-50);display:flex;align-items:center;justify-content:center;font-size:20px}
 .info-card p,.info-card li{font-size:14.5px;color:#3b3d52}
 .info-card ul{padding-left:18px}
+.bac-principes{margin-top:26px;border-top:5px solid var(--cobalto)}
+.bp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.bp{display:flex;gap:12px;align-items:flex-start}
+.bp-n{flex:none;width:34px;height:34px;border-radius:10px;color:#fff;font-family:var(--display);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+.bp b{display:block;font-size:15.5px;margin-bottom:4px}
+.bp span{font-size:14px;line-height:1.5;color:var(--muted)}
+.bp-bar{display:flex;height:22px;border-radius:7px;overflow:hidden;margin-top:10px}
+.bp-bar i{font-style:normal;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border-right:2px solid #fff}
+.bac-menu{display:grid;grid-template-columns:150px 1fr;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:#fff;margin-bottom:14px}
+.bac-menu .menu-num{padding:18px 20px}
+.bac-menu .menu-num .prof{font-size:13px;font-weight:600;margin-top:8px;line-height:1.3}
+.bac-menu .menu-items{grid-template-columns:repeat(3,1fr)}
+.menu-item .date{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13.5px;font-weight:600;color:var(--cobalto)}
+.menu-item.done{opacity:.6}
+.menu-item.done .date{color:var(--muted)}
+@media (max-width:1100px){.bp-grid{grid-template-columns:1fr}}
+@media (max-width:700px){.bac-menu{grid-template-columns:1fr}}
 .menu-row{display:grid;grid-template-columns:150px 1fr;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:#fff;margin-bottom:16px}
 .menu-num{color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:center}
 .menu-num small{letter-spacing:2px;font-weight:700;font-size:12px;opacity:.85}
@@ -468,8 +485,7 @@ table.prog td{min-width:150px}
     <nav class="nav" id="nav">
       <a href="#accueil" data-p="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
       <a href="#programmes" data-p="programmes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Programmes</a>
-      <a href="#evaluation" data-p="evaluation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Évaluation</a>
-      <a href="#bac" data-p="bac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Protocole BAC</a>
+      <a href="#bac" data-p="bac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Le baccalauréat en EPS</a>
       <a href="#inaptitudes" data-p="inaptitudes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v6M9 11h6"/></svg>Inaptitudes</a>
       <a href="#as" data-p="as"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Association sportive</a>
       <a href="#equipe" data-p="equipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Contacts</a>
@@ -496,7 +512,7 @@ table.prog td{min-width:150px}
         <h1>L'EPS au <em>Lycée Français Charles Lepierre</em></h1>
         <p>Programmes, évaluations, protocole du baccalauréat et vie de l'association sportive : tout le projet EPS du Lycée Français Charles Lepierre, au même endroit.</p>
         <div class="ctas">
-          <a class="btn btn-light" href="#evaluation">Programmation &amp; grilles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-light" href="#programmes">Programmation &amp; grilles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="btn btn-ghost" href="#as">Association sportive</a>
         </div>
       </div>
@@ -537,18 +553,7 @@ table.prog td{min-width:150px}
       <div class="toggle" id="cgToggle" style="margin:0 0 18px"><button class="on" data-v="college">Collège · cycles 3 et 4</button><button data-v="lycee">Lycée · objectifs généraux</button></div>
       <div class="acc-wrap" id="cgList"></div>
 
-      <h2 class="section">Textes <span>de référence</span></h2>
-      <div class="card"><ul class="refs" id="refsProg"></ul></div>
-    </section>
-
-    <!-- ========== ÉVALUATION ========== -->
-    <section class="page" id="p-evaluation">
-      <div class="banner azulejo-bg">
-        <img class="emblem" data-img="emblem" alt="">
-        <div class="eyebrow"><span class="tram-line"></span>Évaluation</div>
-        <h1>L'évaluation en EPS</h1>
-        <p>Choisissez une activité dans la programmation : la fiche s'ouvre avec les attendus, ce qu'il y a à apprendre, les niveaux de maîtrise et la grille à télécharger.</p>
-      </div>
+      <h2 class="section">Évaluation et programmation <span>au LFCL</span></h2>
       <div class="toggle" id="evalToggle"><button class="on" data-v="college">Collège</button><button data-v="lycee">Lycée</button></div>
 
       <div id="evalCollege">
@@ -571,20 +576,15 @@ table.prog td{min-width:150px}
       </div>
 
       <div id="evalLycee" style="display:none">
-        <h2 class="section">Une note sur 20, <span>trois AFL</span></h2>
-        <div class="grid g3">
-          <div class="card afl-card" style="border-color:var(--azul)"><div class="lab" style="color:var(--azul)">AFL 1</div><h3>Compétences motrices</h3><div class="pts"><span style="background:var(--azul);color:#fff">12 pts</span></div><p class="small">Évalué le jour de l'épreuve, selon le référentiel validé de l'établissement.</p></div>
-          <div class="card afl-card" style="border-color:var(--ca5)"><div class="lab" style="color:var(--ca5)">AFL 2</div><h3>Compétences méthodologiques</h3><div class="pts"><span style="background:var(--ca5-50)">2</span><span style="background:var(--ca5-50)">4</span><span style="background:var(--ca5-50)">6 pts</span></div><p class="small">S'entraîner, se préparer, analyser sa pratique. Évalué au fil de la séquence.</p></div>
-          <div class="card afl-card" style="border-color:var(--ca3)"><div class="lab" style="color:var(--ca3)">AFL 3</div><h3>Compétences sociales</h3><div class="pts"><span style="background:var(--ca3-50)">2</span><span style="background:var(--ca3-50)">4</span><span style="background:var(--ca3-50)">6 pts</span></div><p class="small">Choisir et assumer des rôles (arbitre, coach, juge, observateur…). Évalué au fil de la séquence.</p></div>
-        </div>
-        <h2 class="section">L'élève choisit <span>la répartition AFL 2 / AFL 3</span></h2>
-        <div class="choices"><div class="choice"><b>4 / 4</b><span class="small">AFL 2 / AFL 3</span></div><div class="choice"><b>6 / 2</b><span class="small">AFL 2 / AFL 3</span></div><div class="choice"><b>2 / 6</b><span class="small">AFL 2 / AFL 3</span></div></div>
         <div class="section-head"><h2 class="section">Programmation <span>lycée</span></h2><div class="small" id="legendL"></div></div>
         <div id="progLycee"></div>
         <div class="section-head"><h2 class="section">Les menus <span>de 1re</span></h2><span class="small">3 APSA dans 3 champs d'apprentissage différents.</span></div>
         <div id="menus1re"></div>
-        <p class="small" style="margin-top:10px">Les menus de Terminale (certificatifs) figurent sur la page <a class="link" href="#bac">Protocole BAC</a>.</p>
+        <p class="small" style="margin-top:10px">Les menus de Terminale et les dates d'épreuves figurent sur la page <a class="link" href="#bac">Le baccalauréat en EPS</a>.</p>
       </div>
+
+      <h2 class="section">Textes <span>de référence</span></h2>
+      <div class="card"><ul class="refs" id="refsProg"></ul></div>
     </section>
 
     <!-- ========== BAC ========== -->
@@ -592,39 +592,22 @@ table.prog td{min-width:150px}
       <div class="banner azulejo-bg">
         <img class="emblem" data-img="emblem" alt="">
         <div class="eyebrow"><span class="tram-line"></span>Baccalauréat · session <span class="js-session"></span></div>
-        <h1>Protocole BAC</h1>
-        <p>L'EPS au baccalauréat général et technologique : contrôle en cours de formation (CCF), barème, organisation et menus certificatifs du lycée.</p>
-      </div>
-      <div class="notice"><div class="n-ico">📌</div><div>L'enseignement commun d'EPS est évalué en <b>contrôle en cours de formation (CCF)</b> pendant l'année de Terminale, selon la <b>note de service du 20 février 2026</b> (BO n° 9 du 26 février 2026), qui remplace la circulaire de 2019. La note d'EPS compte avec un <b>coefficient 6</b> dans le contrôle continu.</div></div>
-
-      <h2 class="section">Trois épreuves, <span>une note sur 20</span></h2>
-      <div class="grid g3">
-        <div class="card info-card"><h3><span class="e">🧩</span>3 épreuves · 3 CA</h3><p>L'élève est évalué sur <b>trois épreuves</b> relevant de <b>trois champs d'apprentissage différents</b>, réunies dans un menu certificatif proposé par l'établissement.</p></div>
-        <div class="card info-card"><h3><span class="e">🧮</span>Chaque épreuve sur 20</h3><p>Chaque épreuve est notée sur 20. La note d'EPS au baccalauréat est la <b>moyenne des trois notes</b>.</p></div>
-        <div class="card info-card"><h3><span class="e">👥</span>Co-évaluation</h3><p>Chaque épreuve est évaluée par <b>deux enseignants d'EPS de l'établissement</b>, à partir du référentiel validé.</p></div>
+        <h1>Le baccalauréat en EPS</h1>
+        <p>En Terminale, l'EPS est évaluée en contrôle en cours de formation (CCF), sur trois épreuves.</p>
       </div>
 
-      <h2 class="section">Barème <span>de chaque épreuve</span></h2>
-      <div class="card">
-        <div class="bareme-row"><div><b>AFL 1</b> · Compétences motrices</div><div class="track"><i style="width:60%;background:var(--azul)"></i></div><div class="val">12 pts</div></div>
-        <div class="bareme-row"><div><b>AFL 2</b> · Compétences méthodologiques</div><div class="track"><i style="width:10%;background:var(--ca5);border-right:2px solid #fff"></i><i style="width:10%;background:var(--ca5);opacity:.7;border-right:2px solid #fff"></i><i style="width:10%;background:var(--ca5);opacity:.45"></i></div><div class="val">2 / 4 / 6 pts</div></div>
-        <div class="bareme-row"><div><b>AFL 3</b> · Compétences sociales</div><div class="track"><i style="width:10%;background:var(--ca3);border-right:2px solid #fff"></i><i style="width:10%;background:var(--ca3);opacity:.7;border-right:2px solid #fff"></i><i style="width:10%;background:var(--ca3);opacity:.45"></i></div><div class="val">2 / 4 / 6 pts</div></div>
-        <p class="small" style="margin-top:14px">AFL 2 + AFL 3 = <b>8 points</b> répartis au choix de l'élève, avec un minimum de 2 points pour chacun : 4/4, 6/2 ou 2/6.</p>
+      <div class="card bac-principes">
+        <div class="kicker">Les principes de l'évaluation</div>
+        <div class="bp-grid">
+          <div class="bp"><div class="bp-n" style="background:var(--azul)">1</div><div><b>Un menu choisi</b><span>L'élève choisit un menu EPS en début de Terminale : 3 APSA dans 3 champs d'apprentissage différents.</span></div></div>
+          <div class="bp"><div class="bp-n" style="background:var(--oceano)">2</div><div><b>Trois AFL, une note sur 20 par épreuve</b><span>AFL 1 (motricité) sur 12 points ; AFL 2 (méthode) et AFL 3 (rôles sociaux) sur 8 points, répartis au choix de l'élève : 4/4, 6/2 ou 2/6. La note finale est la moyenne des trois épreuves (coefficient 6).</span>
+            <div class="bp-bar"><i style="width:60%;background:var(--azul)">AFL 1 · 12</i><i style="width:20%;background:var(--ca5)">AFL 2</i><i style="width:20%;background:var(--ca3)">AFL 3</i></div></div></div>
+          <div class="bp"><div class="bp-n" style="background:var(--ca3)">3</div><div><b>Des dates annoncées dès la rentrée</b><span>Les dates de CCF sont communiquées en début d'année. Chaque épreuve est évaluée avec la venue d'un co-évaluateur.</span></div></div>
+        </div>
       </div>
 
-      <h2 class="section">Organisation <span>&amp; conditions</span></h2>
-      <div class="grid g3">
-        <div class="card info-card"><h3><span class="e">📅</span>Calendrier</h3><p>Les trois épreuves ont lieu au cours de l'année de Terminale, en fin de séquence. Les dates sont communiquées aux élèves à l'avance.</p><div class="todo" style="margin-top:12px" id="bacCal"></div></div>
-        <div class="card info-card"><h3><span class="e">🚫</span>Absence</h3><ul><li><b>Absence justifiée</b> (certificat médical) : une épreuve de rattrapage est organisée lorsque c'est possible.</li><li><b>Absence injustifiée</b> : la note de 0 est attribuée à l'épreuve.</li></ul></div>
-        <div class="card info-card"><h3><span class="e">🩺</span>Inaptitude</h3><ul><li><b>Partielle</b> : sur certificat médical, l'élève peut bénéficier d'une épreuve adaptée.</li><li><b>Totale ou durable</b> : selon le certificat, l'élève peut être dispensé de l'épreuve d'EPS.</li></ul><a class="link" href="#inaptitudes">Voir la page Inaptitudes →</a></div>
-        <div class="card info-card"><h3><span class="e">⚖️</span>Harmonisation</h3><p>Les référentiels de l'établissement sont validés, puis les notes harmonisées par la commission compétente avant la délibération du jury.</p><div class="todo" style="margin-top:12px" id="bacHarmo"></div></div>
-        <div class="card info-card"><h3><span class="e">🎒</span>Le jour de l'épreuve</h3><ul><li>Tenue sportive adaptée à l'activité</li><li>Présence obligatoire à l'heure prévue</li><li>Matériel personnel si nécessaire</li></ul></div>
-        <div class="card info-card"><h3><span class="e">✍️</span>Candidats individuels</h3><p>Les candidats qui relèvent de l'examen ponctuel (candidats individuels, CNED) passent <b>deux épreuves</b> dans <b>deux champs d'apprentissage différents</b>.</p></div>
-      </div>
-
-      <div class="section-head"><h2 class="section">Les menus <span>certificatifs</span></h2><span class="small">L'élève choisit un menu en début de Terminale.</span></div>
+      <div class="section-head"><h2 class="section">Les menus <span>de Terminale</span></h2><span class="small">Session <span class="js-session"></span> · rattrapage le <b>20 mai 2027</b></span></div>
       <div id="menus"></div>
-
 
       <h2 class="section">Textes <span>de référence</span></h2>
       <div class="card"><ul class="refs" id="refsBac"></ul></div>
@@ -831,13 +814,15 @@ const ETAB = {
     [{ca:"CA2", apsa:"Escalade"}, {ca:"CA4", apsa:"Ultimate"}, {ca:"CA3", apsa:"Danse"}],
     [{ca:"CA4", apsa:"Padel"}, {ca:"CA2", apsa:"Sauvetage aquatique"}, {ca:"CA1", apsa:"Relais vitesse"}]
   ],
+  // Menus certificatifs de Terminale : enseignant responsable du protocole, épreuves et dates de CCF
+  rattrapageBac: "2027-05-20",
   menus: [
-    [{ca:"CA1", apsa:"Relais"}, {ca:"CA4", apsa:"Volley-ball"}, {ca:"CA3", apsa:"Acrosport"}],
-    [{ca:"CA4", apsa:"Badminton"}, {ca:"CA5", apsa:"Step"}, {ca:"CA1", apsa:"Natation vitesse"}],
-    [{ca:"CA5", apsa:"Step"}, {ca:"CA1", apsa:"Pentabond"}, {ca:"CA4", apsa:"Basket-ball"}],
-    [{ca:"CA2", apsa:"Escalade"}, {ca:"CA4", apsa:"Basket-ball"}, {ca:"CA3", apsa:"Danse"}],
-    [{ca:"CA4", apsa:"Padel"}, {ca:"CA2", apsa:"Sauvetage aquatique"}, {ca:"CA1", apsa:"Relais vitesse"}],
-    [{ca:"CA1", apsa:"Relais"}, {ca:"CA4", apsa:"Volley-ball"}, {ca:"CA3", apsa:"Acrosport"}]
+    { prof:"Céline Cachon",  ep:[{ca:"CA4", apsa:"Badminton", date:"2026-11-19"}, {ca:"CA5", apsa:"Step", date:"2027-02-04"}, {ca:"CA1", apsa:"Natation", date:"2027-05-13"}] },
+    { prof:"Jane Peuchot",   ep:[{ca:"CA5", apsa:"Step", date:"2026-11-19"}, {ca:"CA1", apsa:"Pentabond", date:"2027-02-04"}, {ca:"CA4", apsa:"Basket-ball", date:"2027-05-13"}] },
+    { prof:"Katy Louveau",   ep:[{ca:"CA2", apsa:"Escalade", date:"2026-11-19"}, {ca:"CA4", apsa:"Basket-ball", date:"2027-02-04"}, {ca:"CA3", apsa:"Danse", date:"2027-05-13"}] },
+    { prof:"Victor Vinhas",  ep:[{ca:"CA4", apsa:"Padel", date:"2026-11-26"}, {ca:"CA2", apsa:"Sauvetage aquatique", date:"2027-02-11"}, {ca:"CA1", apsa:"Relais vitesse", date:"2027-05-13"}] },
+    { prof:"Ana Freitas",    ep:[{ca:"CA3", apsa:"Acrosport", date:"2026-11-26"}, {ca:"CA4", apsa:"Volley-ball", date:"2027-02-11"}, {ca:"CA1", apsa:"Relais vitesse", date:"2027-05-13"}] },
+    { prof:"Johan Leurs",    ep:[{ca:"CA1", apsa:"Relais vitesse", date:"2026-11-26"}, {ca:"CA3", apsa:"Acrosport", date:"2027-02-11"}, {ca:"CA4", apsa:"Volley-ball", date:"2027-05-13"}] }
   ],
   options: { optionEPS: null, eppcs: null, sectionSportive: null }  // true / false une fois confirmé
 };
@@ -971,8 +956,7 @@ const jour = JOURS[new Date().getDay()];
 // Tuiles
 const tiles=[
   ["programmes","Les programmes","Attendus de fin de cycle et de fin de lycée, champs d'apprentissage, domaines du socle.","Découvrir","var(--azul)","var(--azul-50)",'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>'],
-  ["evaluation","L'évaluation","La programmation de chaque niveau et les grilles d'évaluation par activité.","Voir les grilles","var(--ca3)","var(--ca3-50)",'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>'],
-  ["bac","Protocole BAC","Barème des AFL, organisation du CCF et menus certificatifs du lycée.","Consulter","var(--ca3)","var(--ca3-50)",'<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'],
+  ["bac","Le baccalauréat en EPS","Principes du CCF, menus de Terminale et dates des épreuves.","Consulter","var(--ca3)","var(--ca3-50)",'<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'],
   ["inaptitudes","Les inaptitudes","Ponctuelles, partielles ou totales : démarches et modèle de certificat.","S'informer","var(--coral)","var(--coral-50)",'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v6M9 11h6"/>'],
   ["as","Association sportive","Le programme de la semaine, le calendrier des sorties et la ligue Europe Ibérique.","Rejoindre l'AS","var(--ca2)","var(--ca2-50)",'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>'],
   ["equipe","L'équipe EPS","Écrire directement à un enseignant de l'équipe.","Nous contacter","var(--oceano)","var(--oceano-50)",'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>']
@@ -1028,18 +1012,16 @@ function progTable(data, cas, labels){
   return `<div class="table-wrap"><table class="prog">${head}${rows}</table></div>`;
 }
 $('#progCollege').innerHTML = progTable(ETAB.progCollege,["CA1","CA2","CA3","CA4"],CA_COLLEGE);
-[['1re','menus1re'],['Terminale','menus']].forEach(([niv,key])=>{ const row={}; (ETAB[key]||[]).flat().forEach(x=>{ row[x.ca]=row[x.ca]||[]; if(!row[x.ca].some(a=>a.apsa===x.apsa)) row[x.ca].push({apsa:x.apsa}); }); if(ETAB.progLycee[niv] && !Object.keys(ETAB.progLycee[niv]).length) ETAB.progLycee[niv]=row; });
+[['1re','menus1re'],['Terminale','menus']].forEach(([niv,key])=>{ const row={}; (ETAB[key]||[]).map(m=>m.ep||m).flat().forEach(x=>{ row[x.ca]=row[x.ca]||[]; if(!row[x.ca].some(a=>a.apsa===x.apsa)) row[x.ca].push({apsa:x.apsa}); }); if(ETAB.progLycee[niv] && !Object.keys(ETAB.progLycee[niv]).length) ETAB.progLycee[niv]=row; });
 $('#progLycee').innerHTML = progTable(ETAB.progLycee,["CA1","CA2","CA3","CA4","CA5"],CA_LYCEE);
 $('#legendC').innerHTML = legend(["CA1","CA2","CA3","CA4"]);
 $('#legendL').innerHTML = legend(["CA1","CA2","CA3","CA4","CA5"]);
 
 // Bac
-const fill = (sel,val,msg) => { const el=$(sel); if(val){ el.className=''; el.innerHTML=esc(val);} else el.innerHTML=`<b>✎ À compléter</b><br>${msg}`; };
-fill('#bacCal',ETAB.bacCalendrier,"Périodes ou dates des épreuves de CCF au LFCL.");
-fill('#bacHarmo',ETAB.bacHarmonisation,"Instance de validation des référentiels et d'harmonisation des notes pour le LFCL (zone / académie de rattachement).");
-const menuCol=["var(--azul)","var(--cobalto)","var(--ca3)","var(--ca5)","var(--ca4)"];
-const menusHTML = list => list.map((m,i)=>`<div class="menu-row"><div class="menu-num" style="background:${menuCol[i%5]}"><small>MENU</small><b>${i+1}</b></div><div class="menu-items">${m.map(x=>`<div class="menu-item"><span class="ca-tag bg-${x.ca.toLowerCase()}">${x.ca}</span><b>${esc(x.apsa)}</b></div>`).join('')}</div></div>`).join('');
-$('#menus').innerHTML = isEmpty(ETAB.menus) ? todo("Menus certificatifs de la session "+ETAB.sessionBac+" (3 APSA dans 3 CA différents par menu) et référentiels validés.") : menusHTML(ETAB.menus);
+const menuCol=["var(--azul)","var(--cobalto)","var(--ca3)","var(--ca5)","var(--ca4)","var(--oceano)"];
+const menusHTML = list => list.map((m,i)=>`<div class="menu-row"><div class="menu-num" style="background:${menuCol[i%6]}"><small>MENU</small><b>${i+1}</b></div><div class="menu-items">${m.map(x=>`<div class="menu-item"><span class="ca-tag bg-${x.ca.toLowerCase()}">${x.ca}</span><b>${esc(x.apsa)}</b></div>`).join('')}</div></div>`).join('');
+const dFR = iso => { const d=new Date(iso+'T12:00:00'); return `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`; };
+$('#menus').innerHTML = ETAB.menus.map((m,i)=>`<div class="bac-menu"><div class="menu-num" style="background:${menuCol[i%6]}"><small>MENU</small><b>${i+1}</b><div class="prof">${esc(m.prof)}</div></div><div class="menu-items">${m.ep.map(x=>{const done=daysTo(x.date)<0;return `<div class="menu-item ${done?'done':''}"><span class="ca-tag bg-${x.ca.toLowerCase()}">${x.ca}</span><b>${esc(x.apsa)}</b><div class="date">📅 <span>${dFR(x.date)}</span></div></div>`}).join('')}</div></div>`).join('');
 $('#menus1re').innerHTML = isEmpty(ETAB.menus1re) ? todo("Menus de 1re.") : menusHTML(ETAB.menus1re);
 
 // Inaptitudes
@@ -1084,6 +1066,27 @@ window.addEventListener('hashchange', route); route();
    Pour ajouter ou corriger une traduction : modifier I18N_PT (texte français exact → texte portugais).
    ===================================================================== */
 const I18N_PT = {
+"Le baccalauréat en EPS": "O baccalauréat em EPS",
+"En Terminale, l'EPS est évaluée en contrôle en cours de formation (CCF), sur trois épreuves.": "No Terminale, a EPS é avaliada em avaliação contínua (CCF), em três provas.",
+"Les principes de l'évaluation": "Os princípios da avaliação",
+"Un menu choisi": "Um menu escolhido",
+"L'élève choisit un menu EPS en début de Terminale : 3 APSA dans 3 champs d'apprentissage différents.": "O aluno escolhe um menu de EPS no início do Terminale: 3 APSA em 3 campos de aprendizagem diferentes.",
+"Trois AFL, une note sur 20 par épreuve": "Três AFL, uma nota sobre 20 por prova",
+"AFL 1 (motricité) sur 12 points ; AFL 2 (méthode) et AFL 3 (rôles sociaux) sur 8 points, répartis au choix de l'élève : 4/4, 6/2 ou 2/6. La note finale est la moyenne des trois épreuves (coefficient 6).": "AFL 1 (motricidade) sobre 12 pontos; AFL 2 (método) e AFL 3 (papéis sociais) sobre 8 pontos, repartidos à escolha do aluno: 4/4, 6/2 ou 2/6. A nota final é a média das três provas (coeficiente 6).",
+"Des dates annoncées dès la rentrée": "Datas anunciadas desde o início do ano",
+"Les dates de CCF sont communiquées en début d'année. Chaque épreuve est évaluée avec la venue d'un co-évaluateur.": "As datas do CCF são comunicadas no início do ano. Cada prova é avaliada com a presença de um coavaliador.",
+"de Terminale": "de Terminale",
+"Session": "Sessão",
+"· rattrapage le": "· recuperação a",
+"20 mai 2027": "20 de maio de 2027",
+"Évaluation et programmation": "Avaliação e programação",
+"au LFCL": "no LFCL",
+"Les menus de Terminale et les dates d'épreuves figurent sur la page": "Os menus de Terminale e as datas das provas encontram-se na página",
+"Principes du CCF, menus de Terminale et dates des épreuves.": "Princípios do CCF, menus de Terminale e datas das provas.",
+"Natation": "Natação",
+"Pentabond": "Pentassalto",
+"Relais vitesse": "Estafetas de velocidade",
+"Sauvetage aquatique": "Salvamento aquático",
 "Projet d'EPS 2026-2030 · nos quatre orientations": "Projeto de EPS 2026-2030 · as nossas quatro orientações",
 "Se découvrir et se dépasser": "Descobrir-se e superar-se",
 "Engagement moteur, défis à sa portée, goût de l'effort.": "Empenho motor, desafios ao seu alcance, gosto pelo esforço.",
@@ -1538,6 +1541,7 @@ function trPT(s){
   if ((m = s.match(/^\+ (\d+) autres? créneaux?$/))) return `+ ${m[1]} outro(s) horário(s)`;
   if ((m = s.match(/^(\S+ )?(\d+) places$/))) return `${m[1]||''}${m[2]} vagas`;
   if (MOIS_PT[s]) return MOIS_PT[s];
+  if ((m = s.match(/^(\d+) (\S+) (\d{4})$/)) && MOIS_PT[m[2]]) return `${m[1]} ${MOIS_PT[m[2]]} ${m[3]}`;
   if ((m = s.match(/^(\d+)( – \d+)? (\S+)$/)) && MOIS_PT[m[3]]) return `${m[1]}${m[2]||''} ${MOIS_PT[m[3]]}`;
   if ((m = s.match(/^Voir l'affiche (.+) →$/))) return `Ver o cartaz ${m[1]} →`;
   if ((m = s.match(/^([^\p{L}\p{N}]+?)\s+(.+)$/u))) { const r = trPT(m[2]); if (r !== m[2]) return m[1] + ' ' + r; }
