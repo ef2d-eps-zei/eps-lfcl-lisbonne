@@ -136,6 +136,10 @@ h2.section span{color:var(--azul);font-style:italic}
 .orient span{font-size:13.5px;line-height:1.45;color:#DCE8FA}
 @media (max-width:1000px){.orient-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.orient-grid{grid-template-columns:1fr}}
+.contact-card{display:flex;align-items:center;gap:20px;padding:26px 30px}
+.contact-card p{margin:0;font-size:18px;line-height:1.5;color:var(--pedra)}
+.contact-ic{flex:none;width:56px;height:56px;border-radius:16px;background:var(--tile),linear-gradient(160deg,var(--cobalto),var(--oceano));color:#fff;display:flex;align-items:center;justify-content:center}
+.contact-ic svg{width:28px;height:28px}
 .split{display:grid;grid-template-columns:1fr 1fr;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
 .split > div{padding:32px}
 .split .light{background:#fff}
@@ -680,7 +684,7 @@ table.prog td{min-width:150px}
       <div class="banner azulejo-bg">
         <img class="emblem" data-img="emblem" alt="">
         <div class="eyebrow"><span class="tram-line"></span>AEFE · UNSS</div>
-        <h1>La ligue Europe Ibérique</h1>
+        <h1>Ligue sportive Europe Ibérique</h1>
         <p>La ligue sportive scolaire AEFE-UNSS de la zone Europe Ibérique : calendrier des événements, établissements affiliés, résultats et actualités.</p>
       </div>
       <div class="card league" style="margin-top:26px">
@@ -700,9 +704,12 @@ table.prog td{min-width:150px}
         <img class="emblem" data-img="emblem" alt="">
         <div class="eyebrow"><span class="tram-line"></span>Équipe pédagogique</div>
         <h1>L'équipe EPS</h1>
-        <p>Un clic sur une carte ouvre votre messagerie avec l'adresse de l'enseignant.</p>
+        <p>Comment joindre les enseignants d'EPS du LFCL.</p>
       </div>
-      <div class="grid g3" style="margin-top:26px" id="team"></div>
+      <div class="card contact-card" style="margin-top:26px">
+        <div class="contact-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+        <p>Les enseignants d'EPS sont contactables via <b>Pronote</b> ou leur adresse professionnelle <b>@lfcl.pt</b>.</p>
+      </div>
     </section>
 
     <footer>
@@ -921,7 +928,7 @@ $('#sbAefe').innerHTML = aefeHTML('');
 // Liens externes
 const ext = '<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg>';
 $('#extLinks').innerHTML =
-  `<a href="#ligue" data-p="ligue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Ligue ZEI</a>`;
+  `<a href="#ligue" data-p="ligue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Ligue sportive Europe Ibérique</a>`;
 
 // Accueil : les quatre orientations du projet d'EPS
 $('#orientations').innerHTML = ETAB.orientations.map((o,i)=>`<div class="orient"><div class="n" style="background:${o.c}">${i+1}</div><strong>${esc(o.t)}</strong><span>${esc(o.d)}</span></div>`).join('');
@@ -1045,9 +1052,6 @@ $('#ligueBtn').innerHTML = ETAB.ligueUrl ? `<a class="btn btn-dark" href="${ETAB
 // Équipe
 const avC=["var(--azul)","var(--cobalto)","var(--ca3)","var(--ca5)","var(--ca2)","var(--ca4)"];
 const ini = n => n.replace(/^(M\.|Mme|Mlle)\s*/,'').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
-$('#team').innerHTML = isEmpty(ETAB.equipe) ? `<div style="grid-column:1/-1">${todo("Membres de l'équipe EPS : civilité, nom, fonction (coordination, AS…), adresse mail professionnelle.")}</div>` :
-  ETAB.equipe.map((m,i)=>`<a class="card member" href="mailto:${m.mail}" style="text-decoration:none"><div class="av" style="background:${avC[i%6]}">${ini(m.nom)}</div><h3>${esc(m.nom)}</h3><div class="role">${esc(m.role||"Enseignant·e d'EPS")}</div><span class="mail">✉ ${esc(m.mail)}</span></a>`).join('');
-
 /* =====================================================================
    4. ROUTEUR
    ===================================================================== */
@@ -1066,6 +1070,9 @@ window.addEventListener('hashchange', route); route();
    Pour ajouter ou corriger une traduction : modifier I18N_PT (texte français exact → texte portugais).
    ===================================================================== */
 const I18N_PT = {
+"Comment joindre les enseignants d'EPS du LFCL.": "Como contactar os professores de EPS do LFCL.",
+"Les enseignants d'EPS sont contactables via ": "Os professores de EPS podem ser contactados via ",
+" ou leur adresse professionnelle ": " ou pelo seu endereço profissional ",
 "Programmes et programmation d'activités": "Programas e programação de atividades",
 "Le baccalauréat en EPS": "O baccalauréat em EPS",
 "En Terminale, l'EPS est évaluée en contrôle en cours de formation (CCF), sur trois épreuves.": "No Terminale, a EPS é avaliada em avaliação contínua (CCF), em três provas.",
@@ -1326,6 +1333,7 @@ const I18N_PT = {
 "Les trois épreuves ont lieu au cours de l'année de Terminale, en fin de séquence. Les dates sont communiquées aux élèves à l'avance.": "As três provas realizam-se durante o ano de Terminale, no fim de cada sequência. As datas são comunicadas aos alunos com antecedência.",
 "Liens utiles": "Ligações úteis",
 "Ligue ZEI": "Liga ZEI",
+"Ligue sportive Europe Ibérique": "Liga desportiva Europa Ibérica",
 "Lisbonne · 2026–2027": "Lisboa · 2026–2027",
 "Lundi": "Segunda-feira",
 "Lycée": "Liceu",
